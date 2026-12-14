@@ -22,23 +22,29 @@ export function ProductCard({ product, onOrange = false }) {
   const [useCustom, setUseCustom] = useState(false);
   const [customGrams, setCustomGrams] = useState(defaultWeight);
 
-  const activeGrams = useCustom ? Number(customGrams || 0) : selectedWeight;
+  const activeGrams = useCustom ? Number(customGrams) : selectedWeight;
+  const minCustom = product.minCustomWeightGrams || 250;
+  const maxCustom = product.maxCustomWeightGrams || 10000;
+  const isCustomValid =
+    !useCustom ||
+    (Number.isFinite(activeGrams) &&
+      Number.isInteger(activeGrams) &&
+      activeGrams >= minCustom &&
+      activeGrams <= maxCustom);
+
   const totalPrice = useMemo(
-    () => calculatePrice(product.pricePerKg, activeGrams),
-    [product.pricePerKg, activeGrams]
+    () => (isCustomValid ? calculatePrice(product.pricePerKg, activeGrams) : 0),
+    [product.pricePerKg, activeGrams, isCustomValid]
   );
 
   const handleAdd = () => {
     if (!product.isAvailable) return;
-    const grams = Math.round(activeGrams);
-    const minG = product.minCustomWeightGrams || 250;
-    const maxG = product.maxCustomWeightGrams || 10000;
-    if (useCustom && (grams < minG || grams > maxG)) {
-      showToast(`Custom weight must be between ${minG}g and ${maxG}g.`, 'error');
+    if (useCustom && !isCustomValid) {
+      showToast(`Custom weight must be a whole number between ${minCustom}g and ${maxCustom}g.`, 'error');
       return;
     }
-    addItem(product, grams, 1);
-    showToast(`Added ${product.name} (${formatWeight(grams)}) to your basket.`);
+    addItem(product, activeGrams, 1);
+    showToast(`Added ${product.name} (${formatWeight(activeGrams)}) to your basket.`);
   };
 
   return (
@@ -181,12 +187,12 @@ export function ProductCard({ product, onOrange = false }) {
 
           <button
             type="button"
-            disabled={!product.isAvailable}
+            disabled={!product.isAvailable || !isCustomValid}
             onClick={handleAdd}
             className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-[32px] bg-[#234386] px-4 py-2.5 sm:px-5 sm:py-3 font-nav text-[10px] sm:text-[11px] font-medium tracking-[0.12em] text-white hover:bg-[#1a3369] transition-colors cursor-pointer whitespace-nowrap disabled:bg-black/25 disabled:cursor-not-allowed"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-            {product.isAvailable ? 'Add to Cart' : 'Unavailable'}
+            {!product.isAvailable ? 'Unavailable' : !isCustomValid ? 'Invalid Weight' : 'Add to Cart'}
           </button>
         </div>
       </div>

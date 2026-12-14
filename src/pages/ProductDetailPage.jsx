@@ -51,19 +51,29 @@ export function ProductDetailPage() {
     loadProduct();
   }, [slug]);
 
-  const activeGrams = useCustom ? Number(customGrams || 0) : selectedWeight;
+  const activeGrams = useCustom ? Number(customGrams) : selectedWeight;
+  const minCustom = product?.minCustomWeightGrams || 250;
+  const maxCustom = product?.maxCustomWeightGrams || 10000;
+  const isCustomValid =
+    !useCustom ||
+    (Number.isFinite(activeGrams) &&
+      Number.isInteger(activeGrams) &&
+      activeGrams >= minCustom &&
+      activeGrams <= maxCustom);
+
   const unitPrice = useMemo(
-    () => (product ? calculatePrice(product.pricePerKg, activeGrams) : 0),
-    [product, activeGrams]
+    () => (product && isCustomValid ? calculatePrice(product.pricePerKg, activeGrams) : 0),
+    [product, activeGrams, isCustomValid]
   );
   const lineTotal = unitPrice * quantity;
 
   const handleAdd = () => {
     if (!product || !product.isAvailable) return;
-    const minG = product.minCustomWeightGrams || 250;
-    const maxG = product.maxCustomWeightGrams || 10000;
-    if (useCustom && (activeGrams < minG || activeGrams > maxG)) {
-      showToast(`Custom weight must be between ${minG}g and ${maxG}g.`, 'error');
+    if (useCustom && !isCustomValid) {
+      showToast(
+        `Please enter a whole-gram weight between ${minCustom}g and ${maxCustom}g.`,
+        'error'
+      );
       return;
     }
     addItem(product, activeGrams, quantity);
@@ -232,21 +242,29 @@ export function ProductDetailPage() {
               </div>
 
               {useCustom && (
-                <div className="flex items-center gap-3 pt-1">
-                  <input
-                    type="number"
-                    min={product.minCustomWeightGrams || 250}
-                    max={product.maxCustomWeightGrams || 10000}
-                    step={50}
-                    value={customGrams}
-                    onChange={(e) => setCustomGrams(e.target.value)}
-                    className="editorial-input w-36"
-                    placeholder="e.g. 1250"
-                  />
-                  <span className="text-xs text-black/60">
-                    grams ({product.minCustomWeightGrams || 250}g –{' '}
-                    {(product.maxCustomWeightGrams || 10000) / 1000} KG)
-                  </span>
+                <div className="space-y-1.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <input
+                      type="number"
+                      min={minCustom}
+                      max={maxCustom}
+                      step={50}
+                      value={customGrams}
+                      onChange={(e) => setCustomGrams(e.target.value)}
+                      className={`editorial-input w-36 ${
+                        !isCustomValid ? '!border-[#ed7328] focus:!border-[#ed7328]' : ''
+                      }`}
+                      placeholder="e.g. 1250"
+                    />
+                    <span className="text-xs text-black/60">
+                      grams ({minCustom}g – {maxCustom / 1000} KG)
+                    </span>
+                  </div>
+                  {!isCustomValid && (
+                    <p className="text-xs font-medium text-[#ed7328]">
+                      Enter a whole number between {minCustom}g and {maxCustom}g (for example, 750 or 1250).
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -287,11 +305,15 @@ export function ProductDetailPage() {
                 type="button"
                 className="w-full"
                 size="lg"
-                disabled={!product.isAvailable}
+                disabled={!product.isAvailable || !isCustomValid}
                 onClick={handleAdd}
               >
                 <ShoppingBag className="h-4 w-4" />
-                {product.isAvailable ? `Add to Cart — ${formatINR(lineTotal)}` : 'Out of Stock'}
+                {!product.isAvailable
+                  ? 'Out of Stock'
+                  : !isCustomValid
+                    ? 'Enter Valid Weight'
+                    : `Add to Cart — ${formatINR(lineTotal)}`}
               </Button>
 
               <p className="text-xs text-black/55 flex items-center justify-center gap-1.5">

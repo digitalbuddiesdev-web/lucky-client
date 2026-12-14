@@ -133,6 +133,9 @@ export function HomePage() {
                 <img
                   src="/images/hero-chicken.jpg"
                   alt="Fresh whole chicken and herb-garnished cuts on a wooden butcher board"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full aspect-[4/3] object-cover rounded-[6px]"
                 />
               </div>

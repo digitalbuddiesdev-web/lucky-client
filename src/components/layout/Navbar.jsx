@@ -96,9 +96,11 @@ export function Navbar() {
             )}
           </button>
 
-          <Button to="/shop" size="sm" className="hidden md:inline-flex">
-            Order Now
-          </Button>
+          <div className="hidden md:block">
+            <Button to="/shop" size="sm">
+              Order Now
+            </Button>
+          </div>
 
           <button
             type="button"
