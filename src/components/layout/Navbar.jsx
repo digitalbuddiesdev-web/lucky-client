@@ -27,28 +27,28 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 w-full bg-[#fbf9f6]/95 backdrop-blur-sm border-b border-black/10">
       {/* Subtle announcement strip */}
-      <div className="bg-[#234386] text-white text-center px-4 py-1.5">
-        <p className="font-nav text-[10px] sm:text-[11px] tracking-[0.16em] text-white/95 truncate">
+      <div className="bg-[#234386] text-white text-center px-3 sm:px-4 py-1.5">
+        <p className="font-nav text-[9px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.16em] text-white/95 leading-snug line-clamp-2 sm:truncate">
           {settings.announcementText}
         </p>
       </div>
 
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-4 sm:px-6 lg:px-8 h-20">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between px-3 sm:px-6 lg:px-8 h-16 sm:h-20 gap-2">
         {/* Brand Logo */}
         <Link
           to="/"
-          className="flex items-center gap-3 shrink-0 group"
+          className="flex items-center gap-2 sm:gap-3 shrink-0 group min-w-0"
           onClick={() => setMobileOpen(false)}
         >
           <RoosterCrestEmblem
             color="#234386"
-            className="h-10 w-10 transition-transform duration-300 group-hover:rotate-6"
+            className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 transition-transform duration-300 group-hover:rotate-6"
           />
-          <div className="leading-none">
-            <span className="block font-display text-[28px] tracking-[0.06em] text-[#234386]">
+          <div className="leading-none min-w-0">
+            <span className="block font-display text-[22px] sm:text-[28px] tracking-[0.05em] sm:tracking-[0.06em] text-[#234386] truncate">
               Lucky Chicken
             </span>
-            <span className="block font-script text-[14px] text-[#ed7328] -mt-0.5">
+            <span className="block font-script text-[12px] sm:text-[14px] text-[#ed7328] -mt-0.5 truncate">
               fresh to your doorstep
             </span>
           </div>
@@ -73,7 +73,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
           <Link
             to={user ? '/account' : '/auth'}
             className="hidden sm:inline-flex items-center gap-2 font-nav text-[11px] tracking-[0.15em] text-[#234386] hover:text-[#ed7328] transition-colors"
@@ -86,9 +86,9 @@ export function Navbar() {
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label="Open shopping cart"
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#234386]/25 bg-white text-[#234386] hover:border-[#234386] transition-colors cursor-pointer"
+            className="relative inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[#234386]/25 bg-white text-[#234386] hover:border-[#234386] transition-colors cursor-pointer"
           >
-            <ShoppingBag className="h-5 w-5" strokeWidth={1.6} />
+            <ShoppingBag className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={1.6} />
             {totalCount > 0 && (
               <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#234386] px-1 text-[10px] font-semibold text-white">
                 {totalCount}
@@ -103,7 +103,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-[#234386] cursor-pointer"
+            className="lg:hidden inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full text-[#234386] cursor-pointer"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

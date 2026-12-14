@@ -82,12 +82,12 @@ export function ShopPage() {
           </p>
         </div>
 
-        {/* Category Filter Pills */}
-        <div className="flex flex-wrap gap-2.5 mb-7">
+        {/* Category Filter Pills — horizontal swipeable on mobile, wrapped on tablet/desktop */}
+        <div className="flex flex-nowrap sm:flex-wrap gap-2 sm:gap-2.5 mb-6 sm:mb-7 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             type="button"
             onClick={() => handleCategoryChange('all')}
-            className={`rounded-[32px] px-5 py-2.5 font-nav text-[11px] tracking-[0.14em] border transition-colors cursor-pointer ${
+            className={`shrink-0 rounded-[32px] px-4 sm:px-5 py-2 sm:py-2.5 font-nav text-[10px] sm:text-[11px] tracking-[0.14em] border transition-colors cursor-pointer whitespace-nowrap ${
               activeCategory === 'all'
                 ? 'bg-[#234386] border-[#234386] text-white'
                 : 'bg-white border-black/15 text-[#234386] hover:border-[#234386]'
@@ -100,7 +100,7 @@ export function ShopPage() {
               key={cat._id}
               type="button"
               onClick={() => handleCategoryChange(cat.slug)}
-              className={`rounded-[32px] px-5 py-2.5 font-nav text-[11px] tracking-[0.14em] border transition-colors cursor-pointer ${
+              className={`shrink-0 rounded-[32px] px-4 sm:px-5 py-2 sm:py-2.5 font-nav text-[10px] sm:text-[11px] tracking-[0.14em] border transition-colors cursor-pointer whitespace-nowrap ${
                 activeCategory === cat.slug
                   ? 'bg-[#234386] border-[#234386] text-white'
                   : 'bg-white border-black/15 text-[#234386] hover:border-[#234386]'

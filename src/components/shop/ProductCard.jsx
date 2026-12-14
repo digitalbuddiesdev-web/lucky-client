@@ -169,12 +169,12 @@ export function ProductCard({ product, onOrange = false }) {
         </div>
 
         {/* Footer Price & CTA */}
-        <div className="mt-auto pt-4 flex items-center justify-between gap-3">
+        <div className="mt-auto pt-4 flex flex-wrap items-center justify-between gap-2.5">
           <div>
             <span className="block font-nav text-[10px] tracking-[0.15em] text-black/45">
               Total Price
             </span>
-            <span className="block font-display text-[28px] leading-none text-[#234386]">
+            <span className="block font-display text-[26px] sm:text-[28px] leading-none text-[#234386]">
               {formatINR(totalPrice)}
             </span>
           </div>
@@ -183,9 +183,9 @@ export function ProductCard({ product, onOrange = false }) {
             type="button"
             disabled={!product.isAvailable}
             onClick={handleAdd}
-            className="inline-flex items-center justify-center gap-2 rounded-[32px] bg-[#234386] px-5 py-3 font-nav text-[11px] font-medium tracking-[0.13em] text-white hover:bg-[#1a3369] transition-colors cursor-pointer disabled:bg-black/25 disabled:cursor-not-allowed"
+            className="inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-[32px] bg-[#234386] px-4 py-2.5 sm:px-5 sm:py-3 font-nav text-[10px] sm:text-[11px] font-medium tracking-[0.12em] text-white hover:bg-[#1a3369] transition-colors cursor-pointer whitespace-nowrap disabled:bg-black/25 disabled:cursor-not-allowed"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
             {product.isAvailable ? 'Add to Cart' : 'Unavailable'}
           </button>
         </div>

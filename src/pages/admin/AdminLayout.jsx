@@ -150,25 +150,39 @@ export function AdminLayout() {
             </h1>
             <p className="text-xs text-white/65 mt-1 truncate">{admin.email}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveInquiry(null);
-              setModalOpen(true);
-            }}
-            aria-label="View delivery inquiry alerts"
-            className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
-          >
-            <Bell className="h-4.5 w-4.5" />
-            {alerts.totalAlerts > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#ed7328] px-1 text-[10px] font-bold text-white">
-                {alerts.totalAlerts}
-              </span>
-            )}
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveInquiry(null);
+                setModalOpen(true);
+              }}
+              aria-label="View delivery inquiry alerts"
+              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+            >
+              <Bell className="h-4.5 w-4.5" />
+              {alerts.totalAlerts > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#ed7328] px-1 text-[10px] font-bold text-white">
+                  {alerts.totalAlerts}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                adminLogout();
+                showToast('Signed out of Admin Console.', 'info');
+                navigate('/admin/login');
+              }}
+              aria-label="Sign out admin"
+              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#ffc400] hover:bg-white/20 transition-colors cursor-pointer"
+            >
+              <LogOut className="h-4.5 w-4.5" />
+            </button>
+          </div>
         </div>
 
-        <nav className="flex-1 p-4 flex lg:flex-col gap-1.5 overflow-x-auto">
+        <nav className="flex-1 px-4 py-3 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
           {NAV.map((item) => {
             const Icon = item.icon;
             const badge =

@@ -17,7 +17,7 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2.5 rounded-[32px] font-nav font-medium uppercase whitespace-nowrap transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-[32px] font-nav font-medium uppercase text-center transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
     primary: 'bg-[#234386] text-white hover:bg-[#1a3369]',
@@ -29,9 +29,9 @@ export function Button({
   };
 
   const sizes = {
-    sm: 'px-5 py-2.5 text-[11px] tracking-[0.14em]',
-    md: 'px-8 py-4 text-[12px] tracking-[0.13em]',
-    lg: 'px-10 py-4.5 text-[13px] tracking-[0.15em]',
+    sm: 'px-4 py-2.5 sm:px-5 text-[11px] tracking-[0.12em] sm:tracking-[0.14em]',
+    md: 'px-5 py-3 sm:px-8 sm:py-4 text-[11px] sm:text-[12px] tracking-[0.12em] sm:tracking-[0.13em]',
+    lg: 'px-6 py-3.5 sm:px-10 sm:py-4 text-[11px] sm:text-[13px] tracking-[0.12em] sm:tracking-[0.15em]',
   };
 
   const classes = `${base} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`;

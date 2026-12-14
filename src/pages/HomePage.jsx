@@ -69,7 +69,7 @@ export function HomePage() {
   return (
     <div className="bg-[#fbf9f6] paper-grain overflow-hidden">
       {/* ─── HERO SECTION ─────────────────────────────────────────────────── */}
-      <section className="relative pt-10 pb-14 lg:pt-14 lg:pb-20">
+      <section className="relative pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-14 lg:pb-20 overflow-hidden">
         {/* Decorative background botanical line-art */}
         <RosemarySprig
           color="#6aa8dc"
@@ -88,7 +88,7 @@ export function HomePage() {
                 Artisan Fresh Retail · {settings.estimatedDeliveryTime}
               </p>
 
-              <h1 className="font-display-hero font-semibold text-[48px] sm:text-[60px] lg:text-[68px] leading-[0.95] text-[#234386]">
+              <h1 className="font-display-hero font-semibold text-[38px] sm:text-[56px] lg:text-[68px] leading-[0.95] text-[#234386]">
                 Fresh Chicken,
                 <br />
                 Delivered to Your
@@ -96,21 +96,21 @@ export function HomePage() {
                 Doorstep!
               </h1>
 
-              <p className="font-script text-[30px] sm:text-[36px] leading-[1.1] text-[#234386]/90">
+              <p className="font-script text-[24px] sm:text-[32px] lg:text-[36px] leading-[1.1] text-[#234386]/90">
                 Choose your cut, pick your exact weight — priced honestly.
               </p>
 
-              <p className="max-w-lg text-[16px] leading-[1.65] text-black/75">
+              <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.65] text-black/75">
                 Discover a wide variety of fresh chicken products at Lucky Chicken. Choose your
                 favourite cuts, select your preferred weight, check transparent pricing, and order
                 conveniently from your home. We make fresh chicken shopping simple and hassle-free.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Button to="/shop" size="lg">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
+                <Button to="/shop" size="lg" className="w-full sm:w-auto">
                   Shop Fresh Chicken
                 </Button>
-                <Button to="/shop" variant="secondary" size="lg">
+                <Button to="/shop" variant="secondary" size="lg" className="w-full sm:w-auto">
                   Explore All Products
                   <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -118,18 +118,18 @@ export function HomePage() {
             </div>
 
             {/* Right Hero Photo + Organic SVG Blobs */}
-            <div className="lg:col-span-6 relative flex items-center justify-center">
+            <div className="lg:col-span-6 relative flex items-center justify-center mt-4 lg:mt-0">
               <OrganicBlob
                 color="#ffc400"
                 variant={1}
-                className="absolute -top-10 -right-8 w-[340px] sm:w-[440px] h-[340px] sm:h-[440px] opacity-90"
+                className="absolute -top-6 -right-4 sm:-top-10 sm:-right-8 w-[220px] sm:w-[380px] lg:w-[440px] h-[220px] sm:h-[380px] lg:h-[440px] opacity-90"
               />
               <OrganicBlob
                 color="#a2d3a6"
                 variant={2}
-                className="absolute -bottom-12 -left-6 w-[260px] sm:w-[320px] h-[260px] sm:h-[320px] opacity-85"
+                className="absolute -bottom-6 -left-4 sm:-bottom-12 sm:-left-6 w-[180px] sm:w-[280px] lg:w-[320px] h-[180px] sm:h-[280px] lg:h-[320px] opacity-85"
               />
-              <div className="relative z-10 w-full max-w-[540px] overflow-hidden rounded-[8px] shadow-[-14px_10px_49px_0px_rgba(0,0,0,0.16)] bg-white p-2.5">
+              <div className="relative z-10 w-full max-w-[540px] overflow-hidden rounded-[8px] shadow-[-10px_10px_36px_0px_rgba(0,0,0,0.14)] sm:shadow-[-14px_10px_49px_0px_rgba(0,0,0,0.16)] bg-white p-2 sm:p-2.5">
                 <img
                   src="/images/hero-chicken.jpg"
                   alt="Fresh whole chicken and herb-garnished cuts on a wooden butcher board"
