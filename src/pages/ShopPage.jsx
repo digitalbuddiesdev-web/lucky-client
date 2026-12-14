@@ -1,19 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { Search, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { resolveImageUrl } from '../lib/format';
 import { ProductCard } from '../components/shop/ProductCard';
-import { RosemarySprig } from '../components/brand/BotanicalLineArt';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = searchParams.get('category') || 'all';
+  const initialSearch = searchParams.get('search') || '';
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [activeCategory, setActiveCategory] = useState(initialCat);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState('default');
   const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -21,6 +22,8 @@ export function ShopPage() {
 
   useEffect(() => {
     setActiveCategory(searchParams.get('category') || 'all');
+    const urlSearch = searchParams.get('search');
+    if (urlSearch !== null) setSearch(urlSearch);
   }, [searchParams]);
 
   useEffect(() => {
@@ -55,93 +58,138 @@ export function ShopPage() {
 
   const handleCategoryChange = (slug) => {
     setActiveCategory(slug);
-    if (slug === 'all') {
-      searchParams.delete('category');
-      setSearchParams(searchParams);
-    } else {
-      setSearchParams({ category: slug });
-    }
+    const next = new URLSearchParams(searchParams);
+    if (slug === 'all') next.delete('category');
+    else next.set('category', slug);
+    setSearchParams(next);
   };
 
+  const activeCatObj = categories.find((c) => c.slug === activeCategory);
+
   return (
-    <div className="bg-[#fbf9f6] paper-grain min-h-screen py-12 sm:py-16 relative overflow-hidden">
-      <RosemarySprig
-        color="#6aa8dc"
-        className="hidden lg:block absolute -right-6 top-16 h-60 w-32 opacity-30 rotate-12"
-      />
-
-      <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-2xl mb-10">
-          <p className="eyebrow-label text-[#ed7328]">Lucky Chicken Counter</p>
-          <h1 className="font-display text-[48px] sm:text-[58px] text-[#234386] leading-none mt-1">
-            Explore Fresh Chicken Cuts
-          </h1>
-          <p className="font-script text-[28px] text-[#234386]/80 mt-2">
-            Pick your cut, choose your weight, see instant honest pricing.
-          </p>
+    <div className="bg-white min-h-screen">
+      {/* Blush-Pink Category Hero Banner (Licious /chicken theme) */}
+      <section className="bg-[#FDF2F4] border-b border-[#f5dfe4] py-7 sm:py-9">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1d9b5e]">
+              <ShieldCheck className="h-4 w-4" />
+              Fresh · Chilled 0°–4°C · Antibiotic-Residue Free
+            </p>
+            <h1 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] mt-1 leading-tight">
+              {activeCatObj ? activeCatObj.name : 'Fresh Chicken Cuts'}
+            </h1>
+            <p className="text-[13px] text-gray-600 mt-1 max-w-xl">
+              {activeCatObj?.description ||
+                'Safe without a doubt. Pick your cut, choose your exact weight, and get doorstep delivery.'}
+            </p>
+          </div>
+          <div className="rounded-full bg-white border-2 border-[#f3c4cf] px-4 py-2 text-center shadow-sm">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1d9b5e]">
+              Nothing Hidden
+            </span>
+            <span className="block text-[14px] font-extrabold text-[#D11243]">
+              100% FRESH &amp; SAFE
+            </span>
+          </div>
         </div>
+      </section>
 
-        {/* Category Filter Pills — horizontal swipeable on mobile, wrapped on tablet/desktop */}
-        <div className="flex flex-nowrap sm:flex-wrap gap-2 sm:gap-2.5 mb-6 sm:mb-7 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-7">
+        {/* Circular Thumbnail Subcategory Tabs */}
+        <div className="flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-3 mb-5 border-b border-gray-100">
           <button
             type="button"
             onClick={() => handleCategoryChange('all')}
-            className={`shrink-0 rounded-[32px] px-4 sm:px-5 py-2 sm:py-2.5 font-nav text-[10px] sm:text-[11px] tracking-[0.14em] border transition-colors cursor-pointer whitespace-nowrap ${
-              activeCategory === 'all'
-                ? 'bg-[#234386] border-[#234386] text-white'
-                : 'bg-white border-black/15 text-[#234386] hover:border-[#234386]'
-            }`}
+            className="flex flex-col items-center shrink-0 cursor-pointer group"
           >
-            All Cuts
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat._id}
-              type="button"
-              onClick={() => handleCategoryChange(cat.slug)}
-              className={`shrink-0 rounded-[32px] px-4 sm:px-5 py-2 sm:py-2.5 font-nav text-[10px] sm:text-[11px] tracking-[0.14em] border transition-colors cursor-pointer whitespace-nowrap ${
-                activeCategory === cat.slug
-                  ? 'bg-[#234386] border-[#234386] text-white'
-                  : 'bg-white border-black/15 text-[#234386] hover:border-[#234386]'
+            <div
+              className={`h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 flex items-center justify-center bg-[#FDF2F4] transition-all ${
+                activeCategory === 'all' ? 'border-[#D11243] ring-2 ring-[#D11243]/20' : 'border-gray-200'
               }`}
             >
-              {cat.name}
-            </button>
-          ))}
+              <img
+                src="/images/hero-chicken.jpg"
+                alt="All cuts"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span
+              className={`mt-2 text-[11px] sm:text-[12px] font-bold whitespace-nowrap ${
+                activeCategory === 'all' ? 'text-[#D11243]' : 'text-gray-600 group-hover:text-[#D11243]'
+              }`}
+            >
+              All Cuts
+            </span>
+          </button>
+
+          {categories.map((cat) => {
+            const active = activeCategory === cat.slug;
+            return (
+              <button
+                key={cat._id}
+                type="button"
+                onClick={() => handleCategoryChange(cat.slug)}
+                className="flex flex-col items-center shrink-0 cursor-pointer group"
+              >
+                <div
+                  className={`h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 transition-all ${
+                    active ? 'border-[#D11243] ring-2 ring-[#D11243]/20' : 'border-gray-200'
+                  }`}
+                >
+                  <img
+                    src={resolveImageUrl(cat.image)}
+                    alt={cat.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span
+                  className={`mt-2 text-[11px] sm:text-[12px] font-bold whitespace-nowrap ${
+                    active ? 'text-[#D11243]' : 'text-gray-600 group-hover:text-[#D11243]'
+                  }`}
+                >
+                  {cat.name}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Search + Sort Bar */}
-        <div className="mb-10 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between rounded-[8px] bg-white p-4 border border-black/10">
+        {/* Filter & Sort Toolbar */}
+        <div className="mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#234386]/60" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search curry cut, boneless, lollipop, keema..."
-              className="editorial-input pl-10 !py-2.5"
+              className="editorial-input pl-10 !py-2.5 text-[13px]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#234386] cursor-pointer">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-[12px] font-semibold text-gray-500">
+              {products.length} item{products.length !== 1 ? 's' : ''} available
+            </span>
+
+            <label className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyAvailable}
                 onChange={(e) => setOnlyAvailable(e.target.checked)}
-                className="accent-[#234386] h-4 w-4"
+                className="accent-[#D11243] h-3.5 w-3.5"
               />
               In Stock Only
             </label>
 
-            <div className="inline-flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-[#234386]/70" />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-gray-500" />
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
                 aria-label="Sort products"
-                className="rounded-[8px] border border-black/20 bg-[#fbf9f6] px-3 py-2 text-xs font-medium text-[#234386] outline-none"
+                className="text-[12px] font-semibold text-[#1f2937] bg-transparent outline-none cursor-pointer"
               >
                 <option value="default">Recommended</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -152,33 +200,28 @@ export function ShopPage() {
           </div>
         </div>
 
-        {/* Grid */}
+        {/* Product Grid */}
         {error ? (
           <ErrorBanner message={error} onRetry={loadProducts} className="mb-8" />
         ) : loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="h-[420px] rounded-[8px] bg-white animate-pulse border border-black/5" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="h-80 rounded-[12px] bg-[#f7f7f7] animate-pulse" />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-[8px] bg-white p-14 text-center border border-black/10">
-            <h3 className="font-display text-[32px] text-[#234386]">No matching cuts found</h3>
-            <p className="text-sm text-black/60 mt-2">
+          <div className="rounded-[12px] border border-gray-200 bg-[#f7f7f7] p-14 text-center">
+            <h3 className="text-[20px] font-bold text-[#1f2937]">No matching cuts found</h3>
+            <p className="text-[13px] text-gray-500 mt-1.5">
               Try clearing your search or switching to another chicken category.
             </p>
           </div>
         ) : (
-          <>
-            <p className="mb-5 text-xs font-nav tracking-[0.14em] text-black/50">
-              Showing {products.length} fresh chicken product{products.length !== 1 ? 's' : ''}
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
-          </>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-8">
+            {products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
         )}
       </div>
     </div>

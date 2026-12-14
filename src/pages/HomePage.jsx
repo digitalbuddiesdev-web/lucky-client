@@ -2,36 +2,42 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ShieldCheck,
+  ThermometerSnowflake,
   Scale,
   Truck,
-  ShieldCheck,
-  Sparkles,
-  ShoppingBag,
-  Layers,
+  CheckCircle2,
+  Star,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
 import { calculatePrice, formatINR, resolveImageUrl } from '../lib/format';
 import { useStore } from '../context/StoreContext';
 import { Button } from '../components/ui/Button';
-import { WaveDivider } from '../components/brand/WaveDivider';
-import { OrganicBlob } from '../components/brand/OrganicBlob';
-import {
-  RosemarySprig,
-  GarlicBulb,
-  ButcherKnifeSketch,
-} from '../components/brand/BotanicalLineArt';
-import { ScrollIndicator } from '../components/brand/ScrollIndicator';
 import { ProductCard } from '../components/shop/ProductCard';
 import { PincodeChecker } from '../components/shop/PincodeChecker';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 
-const PROMISES = [
-  { icon: Sparkles, title: 'Fresh Chicken', text: 'Prepared fresh daily and chilled carefully before dispatch — never frozen.' },
-  { icon: Layers, title: 'Multiple Varieties', text: 'Whole birds, curry cuts, boneless fillets, drumsticks, wings, keema & more.' },
-  { icon: Scale, title: 'Transparent Pricing', text: 'Exact per-KG rates with instant price calculation for every weight you choose.' },
-  { icon: ShoppingBag, title: 'Easy Online Ordering', text: 'Add multiple cuts and weights to one basket and check out in under a minute.' },
-  { icon: Truck, title: 'Doorstep Delivery', text: 'Reliable home delivery directly to your kitchen with live PIN code checks.' },
-  { icon: ShieldCheck, title: 'Simple & Secure', text: 'Cash on Delivery, UPI, and configurable server-verified Razorpay payments.' },
+const TESTIMONIALS = [
+  {
+    name: 'Priya Deshmukh',
+    city: 'Nagpur',
+    quote: 'The curry cut pieces are super clean, fresh, and never smelly. Weight matches exactly what I pay for!',
+  },
+  {
+    name: 'Rohan Kulkarni',
+    city: 'Nagpur',
+    quote: 'Ordered boneless breast and drumsticks for Sunday BBQ — delivered chilled right to my doorstep.',
+  },
+  {
+    name: 'Sneha Joshi',
+    city: 'Pune',
+    quote: 'Love the live weight calculator! I can pick 750g or 1.25 KG and see the exact price instantly.',
+  },
+  {
+    name: 'Amit Verma',
+    city: 'Nagpur',
+    quote: 'Best desi country chicken online. Transparent pricing and smooth tracking from kitchen to door.',
+  },
 ];
 
 const EXAMPLE_WEIGHTS = [250, 500, 750, 1000, 1500, 2000];
@@ -40,6 +46,7 @@ export function HomePage() {
   const { settings } = useStore();
   const [categories, setCategories] = useState([]);
   const [featured, setFeatured] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [calcWeight, setCalcWeight] = useState(500);
@@ -51,10 +58,12 @@ export function HomePage() {
     try {
       const [catRes, prodRes] = await Promise.all([
         apiRequest('/api/categories'),
-        apiRequest('/api/products?featured=true&available=true'),
+        apiRequest('/api/products?available=true'),
       ]);
+      const prods = prodRes.products || [];
       setCategories(catRes.categories || []);
-      setFeatured((prodRes.products || []).slice(0, 6));
+      setAllProducts(prods);
+      setFeatured(prods.filter((p) => p.isFeatured).slice(0, 8));
     } catch (err) {
       setError(err.message || 'Unable to load fresh chicken catalog.');
     } finally {
@@ -66,349 +75,314 @@ export function HomePage() {
     loadHomeData();
   }, []);
 
+  const budgetCuts = allProducts.filter((p) => p.pricePerKg <= 300).slice(0, 4);
+
   return (
-    <div className="bg-[#fbf9f6] paper-grain overflow-hidden">
-      {/* ─── HERO SECTION ─────────────────────────────────────────────────── */}
-      <section className="relative pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-14 lg:pb-20 overflow-hidden">
-        {/* Decorative background botanical line-art */}
-        <RosemarySprig
-          color="#6aa8dc"
-          className="hidden md:block absolute -left-8 top-10 h-64 w-36 opacity-55 -rotate-12"
-        />
-        <GarlicBulb
-          color="#234386"
-          className="hidden lg:block absolute left-[43%] bottom-6 h-24 w-24 opacity-25 rotate-12"
-        />
+    <div className="bg-white min-h-screen">
+      {/* ─── HERO BANNER (Licious Crisp Split Banner) ─────────────────────── */}
+      <section className="bg-gradient-to-r from-[#FDF2F4] via-[#fff7f8] to-[#ffffff] border-b border-[#f5dfe4]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 space-y-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#f3c4cf] px-3 py-1 text-[11px] font-bold text-[#D11243]">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#1d9b5e]" />
+                Fresh · Antibiotic-Residue Free · {settings.estimatedDeliveryTime}
+              </span>
 
-        <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-6 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-6 relative z-10">
-              <p className="eyebrow-label text-[#ed7328]">
-                Artisan Fresh Retail · {settings.estimatedDeliveryTime}
-              </p>
-
-              <h1 className="font-display-hero font-semibold text-[38px] sm:text-[56px] lg:text-[68px] leading-[0.95] text-[#234386]">
-                Fresh Chicken,
-                <br />
-                Delivered to Your
-                <br />
-                Doorstep!
+              <h1 className="font-display-hero text-[34px] sm:text-[46px] lg:text-[52px] font-extrabold leading-[1.06] text-[#1f2937]">
+                Fresh Chicken, Delivered{' '}
+                <span className="text-[#D11243]">to Your Doorstep</span>
               </h1>
 
-              <p className="font-script text-[24px] sm:text-[32px] lg:text-[36px] leading-[1.1] text-[#234386]/90">
-                Choose your cut, pick your exact weight — priced honestly.
+              <p className="text-[14px] sm:text-[15px] leading-relaxed text-gray-600 max-w-lg">
+                Choose your favourite cuts, pick your exact weight from 250g to 3 KG (or custom
+                weight), check transparent per-KG pricing, and get chilled fresh chicken delivered
+                straight to your kitchen.
               </p>
 
-              <p className="max-w-lg text-[14px] sm:text-[16px] leading-[1.65] text-black/75">
-                Discover a wide variety of fresh chicken products at Lucky Chicken. Choose your
-                favourite cuts, select your preferred weight, check transparent pricing, and order
-                conveniently from your home. We make fresh chicken shopping simple and hassle-free.
-              </p>
-
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <Button to="/shop" size="lg" className="w-full sm:w-auto">
                   Shop Fresh Chicken
-                </Button>
-                <Button to="/shop" variant="secondary" size="lg" className="w-full sm:w-auto">
-                  Explore All Products
                   <ArrowRight className="h-4 w-4" />
                 </Button>
+                <Button to="/track-order" variant="secondary" size="lg" className="w-full sm:w-auto">
+                  Track Your Order
+                </Button>
+              </div>
+
+              {/* Compact Trust Strip */}
+              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-[12px] font-semibold text-gray-700">
+                <span className="inline-flex items-center gap-1.5">
+                  <ThermometerSnowflake className="h-4 w-4 text-[#D11243]" />
+                  0°–4°C Chilled
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Scale className="h-4 w-4 text-[#D11243]" />
+                  Net Weight Pricing
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-[#1d9b5e]" />
+                  Hygienically Packed
+                </span>
               </div>
             </div>
 
-            {/* Right Hero Photo + Organic SVG Blobs */}
-            <div className="lg:col-span-6 relative flex items-center justify-center mt-4 lg:mt-0">
-              <OrganicBlob
-                color="#ffc400"
-                variant={1}
-                className="absolute -top-6 -right-4 sm:-top-10 sm:-right-8 w-[220px] sm:w-[380px] lg:w-[440px] h-[220px] sm:h-[380px] lg:h-[440px] opacity-90"
-              />
-              <OrganicBlob
-                color="#a2d3a6"
-                variant={2}
-                className="absolute -bottom-6 -left-4 sm:-bottom-12 sm:-left-6 w-[180px] sm:w-[280px] lg:w-[320px] h-[180px] sm:h-[280px] lg:h-[320px] opacity-85"
-              />
-              <div className="relative z-10 w-full max-w-[540px] overflow-hidden rounded-[8px] shadow-[-10px_10px_36px_0px_rgba(0,0,0,0.14)] sm:shadow-[-14px_10px_49px_0px_rgba(0,0,0,0.16)] bg-white p-2 sm:p-2.5">
+            <div className="lg:col-span-6">
+              <div className="relative overflow-hidden rounded-[16px] shadow-[0_14px_38px_rgba(0,0,0,0.12)] border border-white bg-white">
                 <img
                   src="/images/hero-chicken.jpg"
-                  alt="Fresh whole chicken and herb-garnished cuts on a wooden butcher board"
+                  alt="Fresh whole chicken and herb-garnished cuts"
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full aspect-[4/3] object-cover rounded-[6px]"
+                  className="w-full aspect-[4/3] object-cover"
                 />
+                <div className="absolute bottom-3 left-3 right-3 sm:right-auto rounded-[10px] bg-white/95 backdrop-blur-xs px-4 py-2.5 shadow-md flex items-center gap-3">
+                  <span className="h-9 w-9 rounded-full bg-[#FDF2F4] flex items-center justify-center text-[#D11243]">
+                    <Truck className="h-5 w-5" />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-[12px] font-extrabold text-[#1f2937]">
+                      Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
+                    </p>
+                    <p className="text-[11px] text-gray-500">
+                      Never frozen · Cut fresh on order
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-
-          <div className="mt-12 flex justify-center">
-            <ScrollIndicator targetId="promise" />
-          </div>
         </div>
       </section>
 
-      {/* ─── OUR PROMISE ──────────────────────────────────────────────────── */}
-      <section id="promise" className="relative py-16 sm:py-20 bg-white">
-        <ButcherKnifeSketch
-          color="#6aa8dc"
-          className="hidden lg:block absolute right-6 top-8 w-44 opacity-40 rotate-6"
-        />
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="eyebrow-label text-[#ed7328]">Our Promise</p>
-            <h2 className="font-display text-[40px] sm:text-[48px] text-[#234386] mt-2 leading-none">
-              Simple, Transparent & Fresh
+      {/* ─── SHOP BY CATEGORIES (Licious Circular Thumbnails) ─────────────── */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
+              Shop by categories
             </h2>
-            <p className="font-script text-[28px] text-[#234386]/80 mt-2">
-              Every cut trimmed cleanly, weighed accurately.
+            <p className="text-[13px] text-gray-500 mt-0.5">
+              Freshest chicken cuts and much more!
             </p>
           </div>
+          <Link
+            to="/shop"
+            className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
+          >
+            View All →
+          </Link>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PROMISES.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-[8px] border border-black/10 bg-[#fbf9f6] p-6 transition-transform duration-200 hover:-translate-y-1"
-                >
-                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white border border-[#234386]/15 text-[#234386]">
-                    <Icon className="h-5 w-5" strokeWidth={1.6} />
-                  </div>
-                  <h3 className="font-display text-[26px] text-[#234386] leading-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-black/70">{item.text}</p>
-                </div>
-              );
-            })}
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8">
+          {categories.map((cat) => (
+            <Link
+              key={cat._id}
+              to={`/shop?category=${cat.slug}`}
+              className="group flex flex-col items-center text-center"
+            >
+              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-2 border-[#f5dfe4] group-hover:border-[#D11243] shadow-sm transition-all duration-200 bg-[#f7f7f7]">
+                <img
+                  src={resolveImageUrl(cat.image)}
+                  alt={cat.name}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-108"
+                />
+              </div>
+              <h3 className="mt-3 text-[14px] sm:text-[15px] font-bold text-[#1f2937] group-hover:text-[#D11243] transition-colors">
+                {cat.name}
+              </h3>
+              <span className="text-[11px] text-gray-500 mt-0.5">
+                {cat.productCount || 0} cuts
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* ─── FEATURED CUTS (BURNT ORANGE EDITORIAL BAND) ──────────────────── */}
-      <WaveDivider fill="#ed7328" bg="#ffffff" variant={1} />
-      <section className="relative bg-[#ed7328] py-16 sm:py-20">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      {/* ─── BESTSELLERS (Our Current Hits) ───────────────────────────────── */}
+      <section className="bg-[#f7f7f7] py-10 sm:py-12 border-y border-gray-100">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+          <div className="flex items-end justify-between gap-4 mb-6">
             <div>
-              <p className="eyebrow-label text-white/90">Kitchen Favourites</p>
-              <h2 className="font-display text-[44px] sm:text-[54px] text-white leading-[0.95] mt-1">
-                Featured Fresh Cuts
+              <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
+                Bestsellers
               </h2>
-              <p className="font-script text-[28px] text-[#ffc400] mt-1">
-                Select your weight right on the card and see the exact price.
+              <p className="text-[13px] text-gray-500 mt-0.5">
+                Most popular cuts near you — pick your weight &amp; add instantly!
               </p>
             </div>
-            <Button to="/shop" variant="white" size="md">
-              Explore All Products
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link
+              to="/shop"
+              className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
+            >
+              Explore All →
+            </Link>
           </div>
 
           {error ? (
-            <div className="rounded-[8px] bg-white p-6">
-              <ErrorBanner message={error} onRetry={loadHomeData} />
-            </div>
+            <ErrorBanner message={error} onRetry={loadHomeData} />
           ) : loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-96 rounded-[8px] bg-white/30 animate-pulse" />
-              ))}
-            </div>
-          ) : featured.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              {featured.map((product) => (
-                <ProductCard key={product._id} product={product} onOrange />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-80 rounded-[12px] bg-white animate-pulse border border-gray-200" />
               ))}
             </div>
           ) : (
-            <div className="rounded-[8px] bg-white p-10 text-center text-[#234386]">
-              <p className="font-display text-[28px]">Fresh cuts are being stocked</p>
-              <p className="text-sm text-black/65 mt-2">
-                Please run the seed script or add products from the Admin Dashboard.
-              </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {featured.slice(0, 8).map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
             </div>
           )}
         </div>
       </section>
-      <WaveDivider fill="#fbf9f6" bg="#ed7328" variant={3} />
 
-      {/* ─── PRODUCT CATEGORIES ───────────────────────────────────────────── */}
-      <section className="relative py-16 sm:py-20">
-        <RosemarySprig
-          color="#234386"
-          className="hidden lg:block absolute -right-6 bottom-8 h-64 w-36 opacity-20 rotate-12"
-        />
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="eyebrow-label text-[#ed7328]">Browse by Category</p>
-            <h2 className="font-display text-[42px] sm:text-[50px] text-[#234386] leading-none mt-2">
-              Every Cut for Your Kitchen
-            </h2>
+      {/* ─── CRAVINGS ON A BUDGET + DYNAMIC WEIGHT CALCULATOR ─────────────── */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12 space-y-12">
+        {budgetCuts.length > 0 && (
+          <div>
+            <div className="flex items-end justify-between gap-4 mb-6">
+              <div>
+                <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
+                  Everyday Value Cuts
+                </h2>
+                <p className="text-[13px] text-gray-500 mt-0.5">
+                  Fresh daily staples under ₹300 / KG
+                </p>
+              </div>
+              <Link
+                to="/shop"
+                className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
+              >
+                View All →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {budgetCuts.map((p) => (
+                <ProductCard key={p._id} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Transparent Dynamic Pricing Calculator + PIN Checker */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 rounded-[14px] border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gray-100">
+              <div>
+                <p className="eyebrow-label text-[#D11243]">Transparent Pricing</p>
+                <h3 className="text-[20px] font-extrabold text-[#1f2937] mt-0.5">
+                  Live Weight Price Calculator
+                </h3>
+              </div>
+              <span className="rounded-full bg-[#FDF2F4] px-3 py-1 text-[12px] font-bold text-[#D11243]">
+                Example: {formatINR(examplePricePerKg)} / KG
+              </span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {EXAMPLE_WEIGHTS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setCalcWeight(g)}
+                  className={`rounded-[8px] px-3.5 py-2 text-[12px] font-semibold border transition-colors cursor-pointer ${
+                    calcWeight === g
+                      ? 'bg-[#D11243] border-[#D11243] text-white'
+                      : 'bg-white border-gray-200 text-gray-700 hover:border-[#D11243]'
+                  }`}
+                >
+                  {g >= 1000 ? `${g / 1000} KG` : `${g} g`}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-5 flex items-center justify-between rounded-[10px] bg-[#FDF2F4] border border-[#f5dfe4] px-4 py-4">
+              <div>
+                <span className="block text-[11px] font-semibold text-gray-600">
+                  {calcWeight / 1000} KG × {formatINR(examplePricePerKg)}/KG
+                </span>
+                <span className="block text-[11px] text-[#1d9b5e] font-semibold mt-0.5">
+                  Server-verified net weight price
+                </span>
+              </div>
+              <span className="text-[32px] font-extrabold text-[#D11243] leading-none">
+                {formatINR(calculatePrice(examplePricePerKg, calcWeight))}
+              </span>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {categories.map((cat) => (
-              <Link
-                key={cat._id}
-                to={`/shop?category=${cat.slug}`}
-                className="editorial-card group overflow-hidden flex flex-col"
+          <div className="lg:col-span-5">
+            <PincodeChecker />
+          </div>
+        </div>
+      </section>
+
+      {/* ─── WHAT OUR CUSTOMERS SAY (Licious Blush Pink Band) ─────────────── */}
+      <section className="bg-[#FDF2F4] py-12 border-t border-[#f8dce2]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+          <div className="mb-7">
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
+              What our customers say
+            </h2>
+            <p className="text-[13px] text-gray-600 mt-0.5">
+              Hear it directly from families cooking with Lucky Chicken
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {TESTIMONIALS.map((t) => (
+              <div
+                key={t.name}
+                className="rounded-[12px] bg-white p-5 border border-[#f5dfe4] shadow-sm flex flex-col justify-between"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#fbf9f6]">
-                  <img
-                    src={resolveImageUrl(cat.image)}
-                    alt={cat.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 font-nav text-[10px] tracking-[0.18em] text-[#ffc400]">
-                    {cat.productCount || 0} Varieties
-                  </span>
+                <div>
+                  <div className="flex gap-0.5 text-[#D11243] mb-3">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <Star key={i} className="h-3.5 w-3.5 fill-[#D11243]" />
+                    ))}
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-gray-700">&ldquo;{t.quote}&rdquo;</p>
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <h3 className="font-display text-[26px] text-[#234386] group-hover:text-[#ed7328] transition-colors">
-                    {cat.name}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-black/65 flex-1">
-                    {cat.description}
-                  </p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 font-nav text-[11px] tracking-[0.15em] text-[#234386]">
-                    Order Now
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
+                <div className="mt-4 pt-3 border-t border-gray-100">
+                  <p className="text-[13px] font-bold text-[#1f2937]">{t.name}</p>
+                  <p className="text-[11px] text-gray-500">{t.city}</p>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ─── TRANSPARENT WEIGHT PRICING DEMO ──────────────────────────────── */}
-      <section className="py-16 bg-white relative">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <p className="eyebrow-label text-[#ed7328]">Dynamic Pricing Formula</p>
-              <h2 className="font-display text-[42px] sm:text-[48px] text-[#234386] leading-[0.95]">
-                Pay Strictly for the Weight You Choose
-              </h2>
-              <p className="font-script text-[28px] text-[#234386]/80">
-                No hidden math, no surprise billing.
-              </p>
-              <p className="text-sm leading-relaxed text-black/70">
-                Every product at Lucky Chicken has a clear price per kilogram controlled live by our
-                store. Whether you need 250g for a quick lunch or 3 KG for a family feast, your
-                exact price updates instantaneously:
-              </p>
-              <div className="rounded-[8px] border border-[#234386]/20 bg-[#fbf9f6] px-4 py-3 text-sm font-medium text-[#234386]">
-                Total Price = Price Per KG × Selected Weight in KG
-              </div>
-              <div className="pt-2">
-                <Button to="/shop" size="md">
-                  Get It Delivered
-                </Button>
-              </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <div className="rounded-[8px] bg-[#fbf9f6] border border-black/10 p-6 sm:p-8 shadow-[-14px_10px_49px_0px_rgba(0,0,0,0.06)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-black/10">
-                  <div>
-                    <p className="eyebrow-label text-[#234386]/65 !text-[10px]">Live Example</p>
-                    <h3 className="font-display text-[28px] text-[#234386]">
-                      Fresh Chicken Curry Cut
-                    </h3>
-                  </div>
-                  <span className="rounded-[32px] bg-[#234386] px-4 py-1.5 text-sm font-semibold text-white">
-                    {formatINR(examplePricePerKg)} / KG
-                  </span>
-                </div>
-
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {EXAMPLE_WEIGHTS.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setCalcWeight(g)}
-                      className={`rounded-[32px] px-4 py-2 text-xs font-medium border transition-colors cursor-pointer ${
-                        calcWeight === g
-                          ? 'bg-[#234386] border-[#234386] text-white'
-                          : 'bg-white border-black/15 text-[#234386] hover:border-[#234386]'
-                      }`}
-                    >
-                      {g >= 1000 ? `${g / 1000} KG` : `${g} g`}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-6 flex items-center justify-between rounded-[8px] bg-white p-5 border border-[#234386]/15">
-                  <div>
-                    <span className="block font-nav text-[10px] tracking-[0.16em] text-black/50">
-                      Calculated Total ({calcWeight / 1000} KG × {formatINR(examplePricePerKg)})
-                    </span>
-                    <span className="block text-xs text-black/55 mt-0.5">
-                      Validated automatically on our server at checkout
-                    </span>
-                  </div>
-                  <span className="font-display text-[44px] leading-none text-[#234386]">
-                    {formatINR(calculatePrice(examplePricePerKg, calcWeight))}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
-                  {EXAMPLE_WEIGHTS.map((g) => (
-                    <div
-                      key={g}
-                      className={`rounded-[6px] py-2 px-1 border text-xs ${
-                        calcWeight === g
-                          ? 'border-[#ed7328] bg-[#ed7328]/10 text-[#234386] font-semibold'
-                          : 'border-black/8 bg-white text-black/65'
-                      }`}
-                    >
-                      <div className="text-[10px] opacity-75">
-                        {g >= 1000 ? `${g / 1000} KG` : `${g}g`}
-                      </div>
-                      <div>{formatINR(calculatePrice(examplePricePerKg, g))}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── PIN CODE CHECKER + ABOUT US ─────────────────────────────────── */}
-      <section className="relative py-16 sm:py-20">
-        <OrganicBlob
-          color="#d2b68c"
-          variant={3}
-          className="hidden lg:block absolute -left-24 top-12 w-72 h-72 opacity-25"
-        />
-        <div className="relative mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7">
-            <PincodeChecker />
-          </div>
-          <div className="lg:col-span-5 space-y-4 lg:pt-2">
-            <p className="eyebrow-label text-[#ed7328]">About Lucky Chicken</p>
-            <h2 className="font-display text-[38px] text-[#234386] leading-none">
-              Reliable Chicken Shopping, Right From Home
-            </h2>
-            <p className="text-sm leading-relaxed text-black/75">
-              Lucky Chicken makes buying fresh chicken easier and more convenient. We offer a wide
-              selection of chicken varieties and cuts to suit different cooking needs. Customers can
-              browse products, choose their desired weight, and place orders online for doorstep
-              delivery.
+      {/* ─── PRE-FOOTER TRUST PROMISE BAND (Licious Signature) ────────────── */}
+      <section className="bg-[#fff7f8] py-12 border-t border-[#f5dfe4]">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
+            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
+              We will sell only the chicken we would eat ourselves.
+            </h3>
+            <p className="text-[13px] text-gray-600 leading-relaxed">
+              Every bird is selected for tenderness, cleaned thoroughly, and free from added
+              hormones or antibiotic residue.
             </p>
-            <p className="text-sm leading-relaxed text-black/75">
-              Our goal is to provide a convenient and reliable chicken shopping experience.
+          </div>
+          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
+            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
+              If it&rsquo;s not fresh, we won&rsquo;t sell it.
+            </h3>
+            <p className="text-[13px] text-gray-600 leading-relaxed">
+              Maintained in a strict <strong>0°–4°C cold chain</strong> from cut to doorstep so
+              your chicken stays naturally juicy — never frozen.
             </p>
-            <Button to="/contact" variant="secondary" size="sm">
-              Contact Lucky Chicken
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+          </div>
+          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
+            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
+              We charge only for what you cook.
+            </h3>
+            <p className="text-[13px] text-gray-600 leading-relaxed">
+              Transparent per-KG rates based on prepped net weight — trimmed, cleaned, and weighed
+              accurately before dispatch.
+            </p>
           </div>
         </div>
       </section>
