@@ -1,0 +1,1 @@
+const r=[{grams:250,label:"250 g"},{grams:500,label:"500 g"},{grams:750,label:"750 g"},{grams:1e3,label:"1 KG"},{grams:1500,label:"1.5 KG"},{grams:2e3,label:"2 KG"},{grams:3e3,label:"3 KG"}],e=["Order Placed","Order Confirmed","Preparing Your Order","Out for Delivery","Delivered"],a=[...e,"Cancelled"];export{a as A,e as O,r as W};

@@ -80,7 +80,7 @@ export function ToastProvider({ children }) {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 rounded-[8px] px-4 py-3.5 text-sm shadow-[-10px_10px_32px_0px_rgba(0,0,0,0.14)] border bg-white ${style.border}`}
+              className={`pointer-events-auto relative overflow-hidden flex items-start gap-3 rounded-[10px] px-4 py-3.5 text-sm shadow-lg border bg-white animate-scale-in ${style.border}`}
             >
               <span className={`absolute left-0 top-0 bottom-0 w-1 ${style.bar}`} />
               <Icon className={`h-5 w-5 shrink-0 mt-0.5 ml-1 ${style.iconColor}`} />

@@ -199,7 +199,7 @@ export function ProductCard({ product }) {
             type="button"
             disabled={!product.isAvailable || !isCustomValid}
             onClick={handleAdd}
-            className="inline-flex items-center gap-1 rounded-[8px] bg-[#D11243] px-3.5 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#b00f38] transition-colors cursor-pointer whitespace-nowrap disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1 rounded-[8px] bg-[#D11243] px-3.5 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#b00f38] active:scale-95 transition-all duration-150 cursor-pointer whitespace-nowrap disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
             {!product.isAvailable ? 'Out' : !isCustomValid ? 'Invalid' : 'Add'}
             {product.isAvailable && isCustomValid && <Plus className="h-3.5 w-3.5" strokeWidth={2.8} />}

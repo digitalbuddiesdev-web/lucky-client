@@ -41,12 +41,12 @@ export function CartDrawer() {
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[1px] animate-fade-in"
         onClick={() => setIsOpen(false)}
       />
 
       {/* Slide-over Drawer (~420px Licious Order Summary) */}
-      <aside className="relative z-10 flex h-full w-full max-w-[420px] flex-col bg-[#f7f7f7] shadow-2xl">
+      <aside className="relative z-10 flex h-full w-full max-w-[420px] flex-col bg-[#f7f7f7] shadow-2xl animate-slide-in-right">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-4">
           <h2 className="text-[18px] font-extrabold text-[#1f2937]">Order Summary</h2>

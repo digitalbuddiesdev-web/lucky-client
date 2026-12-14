@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { StoreProvider } from './context/StoreContext';
@@ -8,39 +8,81 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { CartDrawer } from './components/layout/CartDrawer';
 
+// Eagerly load HomePage for fastest initial paint (LCP)
 import { HomePage } from './pages/HomePage';
-import { ShopPage } from './pages/ShopPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { OrderConfirmationPage } from './pages/OrderConfirmationPage';
-import { TrackOrderPage } from './pages/TrackOrderPage';
-import { ContactPage } from './pages/ContactPage';
-import { AuthPage } from './pages/AuthPage';
-import { AccountPage } from './pages/AccountPage';
 
-import { AdminLayout } from './pages/admin/AdminLayout';
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
-import { AdminProductsPage } from './pages/admin/AdminProductsPage';
-import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
-import { AdminDeliveryPage } from './pages/admin/AdminDeliveryPage';
-import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+// Lazy-load secondary & admin routes for smaller initial JS bundle
+const ShopPage = lazy(() => import('./pages/ShopPage').then((m) => ({ default: m.ShopPage })));
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage }))
+);
+const OrderConfirmationPage = lazy(() =>
+  import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage }))
+);
+const TrackOrderPage = lazy(() =>
+  import('./pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
+);
+
+const AdminLayout = lazy(() =>
+  import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout }))
+);
+const AdminLoginPage = lazy(() =>
+  import('./pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage }))
+);
+const AdminOverviewPage = lazy(() =>
+  import('./pages/admin/AdminOverviewPage').then((m) => ({ default: m.AdminOverviewPage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('./pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import('./pages/admin/AdminCategoriesPage').then((m) => ({ default: m.AdminCategoriesPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('./pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminDeliveryPage = lazy(() =>
+  import('./pages/admin/AdminDeliveryPage').then((m) => ({ default: m.AdminDeliveryPage }))
+);
+const AdminSettingsPage = lazy(() =>
+  import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
 }
 
-function StorefrontLayout() {
+function PageLoader() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#fbf9f6]">
+    <div className="min-h-[45vh] flex items-center justify-center">
+      <div className="h-8 w-8 rounded-full border-2 border-[#f3c4cf] border-t-[#D11243] animate-spin" />
+    </div>
+  );
+}
+
+function StorefrontLayout() {
+  const { pathname } = useLocation();
+  return (
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
-        <Outlet />
+      <main key={pathname} className="flex-1 animate-fade-in">
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <CartDrawer />
@@ -56,39 +98,41 @@ export default function App() {
           <StoreProvider>
             <CartProvider>
               <ScrollToTop />
-              <Routes>
-                {/* Customer Storefront */}
-                <Route element={<StorefrontLayout />}>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/shop" element={<ShopPage />} />
-                  <Route path="/product/:slug" element={<ProductDetailPage />} />
-                  <Route path="/checkout" element={<CheckoutPage />} />
-                  <Route
-                    path="/order-confirmation/:orderId"
-                    element={<OrderConfirmationPage />}
-                  />
-                  <Route path="/track-order" element={<TrackOrderPage />} />
-                  <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/auth" element={<AuthPage />} />
-                  <Route path="/account" element={<AccountPage />} />
-                </Route>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* Customer Storefront */}
+                  <Route element={<StorefrontLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/shop" element={<ShopPage />} />
+                    <Route path="/product/:slug" element={<ProductDetailPage />} />
+                    <Route path="/checkout" element={<CheckoutPage />} />
+                    <Route
+                      path="/order-confirmation/:orderId"
+                      element={<OrderConfirmationPage />}
+                    />
+                    <Route path="/track-order" element={<TrackOrderPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
+                    <Route path="/auth" element={<AuthPage />} />
+                    <Route path="/account" element={<AccountPage />} />
+                  </Route>
 
-                {/* Admin Login & Dashboard */}
-                <Route path="/admin/login" element={<AdminLoginPage />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminOverviewPage />} />
-                  <Route path="products" element={<AdminProductsPage />} />
-                  <Route path="categories" element={<AdminCategoriesPage />} />
-                  <Route path="orders" element={<AdminOrdersPage />} />
-                  <Route path="delivery" element={<AdminDeliveryPage />} />
-                  <Route path="settings" element={<AdminSettingsPage />} />
-                </Route>
+                  {/* Admin Login & Dashboard */}
+                  <Route path="/admin/login" element={<AdminLoginPage />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminOverviewPage />} />
+                    <Route path="products" element={<AdminProductsPage />} />
+                    <Route path="categories" element={<AdminCategoriesPage />} />
+                    <Route path="orders" element={<AdminOrdersPage />} />
+                    <Route path="delivery" element={<AdminDeliveryPage />} />
+                    <Route path="settings" element={<AdminSettingsPage />} />
+                  </Route>
 
-                {/* Fallback */}
-                <Route element={<StorefrontLayout />}>
-                  <Route path="*" element={<HomePage />} />
-                </Route>
-              </Routes>
+                  {/* Fallback */}
+                  <Route element={<StorefrontLayout />}>
+                    <Route path="*" element={<HomePage />} />
+                  </Route>
+                </Routes>
+              </Suspense>
             </CartProvider>
           </StoreProvider>
         </AuthProvider>

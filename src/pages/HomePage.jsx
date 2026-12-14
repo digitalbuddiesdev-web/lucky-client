@@ -16,6 +16,7 @@ import { Button } from '../components/ui/Button';
 import { ProductCard } from '../components/shop/ProductCard';
 import { PincodeChecker } from '../components/shop/PincodeChecker';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
+import { Reveal } from '../components/ui/Reveal';
 
 const TESTIMONIALS = [
   {
@@ -83,7 +84,7 @@ export function HomePage() {
       <section className="bg-gradient-to-r from-[#FDF2F4] via-[#fff7f8] to-[#ffffff] border-b border-[#f5dfe4]">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-4">
+            <div className="lg:col-span-6 space-y-4 animate-fade-in-up">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#f3c4cf] px-3 py-1 text-[11px] font-bold text-[#D11243]">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#1d9b5e]" />
                 Fresh · Antibiotic-Residue Free · {settings.estimatedDeliveryTime}
@@ -127,7 +128,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-6 animate-fade-in-up" style={{ animationDelay: '90ms' }}>
               <div className="relative overflow-hidden rounded-[16px] shadow-[0_14px_38px_rgba(0,0,0,0.12)] border border-white bg-white">
                 <img
                   src="/images/hero-chicken.jpg"
@@ -157,7 +158,8 @@ export function HomePage() {
       </section>
 
       {/* ─── SHOP BY CATEGORIES (Licious Circular Thumbnails) ─────────────── */}
-      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
+      <Reveal>
+        <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
@@ -198,7 +200,8 @@ export function HomePage() {
             </Link>
           ))}
         </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* ─── BESTSELLERS (Our Current Hits) ───────────────────────────────── */}
       <section className="bg-[#f7f7f7] py-10 sm:py-12 border-y border-gray-100">
@@ -320,7 +323,8 @@ export function HomePage() {
       </section>
 
       {/* ─── WHAT OUR CUSTOMERS SAY (Licious Blush Pink Band) ─────────────── */}
-      <section className="bg-[#FDF2F4] py-12 border-t border-[#f8dce2]">
+      <Reveal>
+        <section className="bg-[#FDF2F4] py-12 border-t border-[#f8dce2]">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
           <div className="mb-7">
             <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
@@ -352,7 +356,8 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+        </section>
+      </Reveal>
 
       {/* ─── PRE-FOOTER TRUST PROMISE BAND (Licious Signature) ────────────── */}
       <section className="bg-[#fff7f8] py-12 border-t border-[#f5dfe4]">

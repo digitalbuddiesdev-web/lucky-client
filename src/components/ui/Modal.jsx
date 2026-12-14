@@ -38,11 +38,11 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-fade-in"
         onClick={onClose}
       />
       <div
-        className={`relative z-10 w-full ${widths[size] || widths.md} max-h-[90vh] overflow-y-auto rounded-[8px] bg-[#fbf9f6] border border-black/10 shadow-[-14px_18px_54px_0px_rgba(0,0,0,0.2)]`}
+        className={`relative z-10 w-full ${widths[size] || widths.md} max-h-[90vh] overflow-y-auto rounded-[12px] bg-white border border-gray-200 shadow-2xl animate-scale-in`}
       >
         {(title || eyebrow) && (
           <div className="flex items-start justify-between gap-4 border-b border-black/10 bg-white px-6 py-4 rounded-t-[8px]">
