@@ -31,7 +31,7 @@ export function resolveImageUrl(url) {
   if (!url) return '/images/cat-curry-cut.jpg';
   if (url.startsWith('http://') || url.startsWith('https://')) return url;
   if (url.startsWith('/uploads/')) {
-    const base = import.meta.env.VITE_API_URL || '';
+    const base = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
     return `${base}${url}`;
   }
   return url;
