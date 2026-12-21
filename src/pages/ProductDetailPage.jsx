@@ -15,6 +15,7 @@ import {
 import { apiRequest } from '../lib/api';
 import { PREP_STYLE_OPTIONS } from '../lib/constants';
 import { calculatePrice, formatINR, formatWeight, resolveImageUrl } from '../lib/format';
+import { resolveCategoryOrProductMedia } from '../lib/mediaMap';
 import { useCart } from '../context/CartContext';
 import { useFavourites } from '../context/FavouritesContext';
 import { useStore } from '../context/StoreContext';
@@ -22,6 +23,7 @@ import { useToast } from '../components/ui/Toast';
 import { Button } from '../components/ui/Button';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { ProductCard } from '../components/shop/ProductCard';
+import { HoverVideoMedia } from '../components/shop/HoverVideoMedia';
 import { PincodeChecker } from '../components/shop/PincodeChecker';
 
 export function ProductDetailPage() {
@@ -140,6 +142,11 @@ export function ProductDetailPage() {
   const weights = product.availableWeightsGrams?.length
     ? product.availableWeightsGrams
     : [250, 500, 750, 1000, 1500, 2000];
+  const heroMedia = resolveCategoryOrProductMedia({
+    slug: product.slug,
+    name: product.name,
+    fallbackImage: product.images?.[0],
+  });
 
   return (
     <div className="bg-white pb-28">
@@ -160,14 +167,16 @@ export function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Left Image + Storage Card */}
           <div className="lg:col-span-6 space-y-5">
-            <div className="relative overflow-hidden rounded-[22px] border border-gray-200 bg-[#FFF0EA] shadow-sm">
-              <img
-                src={resolveImageUrl(product.images?.[0])}
+            <div className="relative overflow-hidden rounded-[22px] border border-gray-200 bg-white shadow-sm aspect-[4/3]">
+              <HoverVideoMedia
+                image={heroMedia.image}
+                video={heroMedia.video}
                 alt={product.name}
-                className="w-full aspect-[4/3] object-cover"
+                isStudio={heroMedia.isStudio}
+                badgePosition="bottom-right"
               />
               {product.badge && (
-                <span className="absolute top-4 left-4 rounded-full bg-[#DC0000] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                <span className="absolute top-4 left-4 z-10 rounded-full bg-[#DC0000] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
                   {product.badge}
                 </span>
               )}
@@ -183,7 +192,7 @@ export function ProductDetailPage() {
                   );
                 }}
                 aria-label="Toggle favourite"
-                className={`absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+                className={`absolute top-4 right-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
                   isFavourite(product._id) ? 'text-[#DC0000]' : 'text-gray-400 hover:text-[#DC0000]'
                 }`}
               >

@@ -2,16 +2,23 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Scale, ChevronDown, X, Check, Heart } from 'lucide-react';
 import { PREP_STYLE_OPTIONS } from '../../lib/constants';
-import { calculatePrice, formatINR, formatWeight, resolveImageUrl } from '../../lib/format';
+import { calculatePrice, formatINR, formatWeight } from '../../lib/format';
+import { resolveCategoryOrProductMedia } from '../../lib/mediaMap';
 import { useCart } from '../../context/CartContext';
 import { useFavourites } from '../../context/FavouritesContext';
 import { useToast } from '../ui/Toast';
+import { HoverVideoMedia } from './HoverVideoMedia';
 
 export function ProductCard({ product }) {
   const { addItem } = useCart();
   const { isFavourite, toggleFavourite } = useFavourites();
   const { showToast } = useToast();
   const fav = isFavourite(product._id);
+  const media = resolveCategoryOrProductMedia({
+    slug: product.slug,
+    name: product.name,
+    fallbackImage: product.images?.[0],
+  });
 
   const handleToggleFav = (e) => {
     e.preventDefault();
@@ -86,21 +93,23 @@ export function ProductCard({ product }) {
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[18px] bg-white border border-gray-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_28px_rgba(220,0,0,0.09)] hover:border-[#f5bfb2] transition-all duration-200">
-      {/* Product Image (ABIS Pro clean 4:3 food photography) */}
+      {/* Product Photo + Hover-to-Play 360° Video */}
       <Link
         to={`/product/${product.slug}`}
-        className="relative block aspect-[4/3] overflow-hidden bg-[#FFF0EA]"
+        className="relative block aspect-[4/3] overflow-hidden bg-white"
       >
-        <img
-          src={resolveImageUrl(product.images?.[0])}
+        <HoverVideoMedia
+          image={media.image}
+          video={media.video}
           alt={product.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          isStudio={media.isStudio}
+          badgePosition="bottom-right"
+          showBadge={Boolean(media.video)}
         />
 
         {/* Top-Left Crimson Pill Badge */}
         {product.badge && (
-          <span className="absolute top-3 left-3 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
+          <span className="absolute top-3 left-3 z-10 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
             {product.badge}
           </span>
         )}
@@ -110,7 +119,7 @@ export function ProductCard({ product }) {
           type="button"
           onClick={handleToggleFav}
           aria-label={fav ? `Remove ${product.name} from favourites` : `Add ${product.name} to favourites`}
-          className={`absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+          className={`absolute top-3 right-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
             fav ? 'text-[#DC0000]' : 'text-gray-400 hover:text-[#DC0000]'
           }`}
         >
@@ -118,17 +127,19 @@ export function ProductCard({ product }) {
         </button>
 
         {/* Bottom-Left Rate per KG */}
-        <span className="absolute bottom-2.5 left-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#1f2937] shadow-xs">
+        <span className="absolute bottom-2.5 left-3 z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#1f2937] shadow-xs">
           {formatINR(product.pricePerKg)}/KG
         </span>
 
-        {/* Bottom-Right Indian Non-Veg Symbol */}
-        <span
-          title="Fresh Non-Veg"
-          className="absolute bottom-2.5 right-3 inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-[#9b3d1e] bg-white shadow-xs"
-        >
-          <span className="h-2.5 w-2.5 rounded-full bg-[#9b3d1e]" />
-        </span>
+        {/* Bottom-Right Indian Non-Veg Symbol (hidden when 360° pill occupies corner) */}
+        {!media.video && (
+          <span
+            title="Fresh Non-Veg"
+            className="absolute bottom-2.5 right-3 z-10 inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-[#9b3d1e] bg-white shadow-xs"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9b3d1e]" />
+          </span>
+        )}
 
         {!product.isAvailable && (
           <div className="absolute inset-0 bg-white/75 flex items-center justify-center">

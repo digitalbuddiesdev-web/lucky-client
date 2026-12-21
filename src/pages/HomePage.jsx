@@ -10,10 +10,12 @@ import {
   Star,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { calculatePrice, formatINR, resolveImageUrl } from '../lib/format';
+import { calculatePrice, formatINR } from '../lib/format';
+import { resolveCategoryOrProductMedia } from '../lib/mediaMap';
 import { useStore } from '../context/StoreContext';
 import { Button } from '../components/ui/Button';
 import { ProductCard } from '../components/shop/ProductCard';
+import { HoverVideoMedia } from '../components/shop/HoverVideoMedia';
 import { PincodeChecker } from '../components/shop/PincodeChecker';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { Reveal } from '../components/ui/Reveal';
@@ -46,7 +48,7 @@ const TESTIMONIALS = [
 ];
 
 const EXAMPLE_WEIGHTS = [250, 500, 750, 1000, 1500, 2000];
-const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent'];
+const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent', 'gavrani'];
 
 export function HomePage() {
   const { settings } = useStore();
@@ -184,27 +186,33 @@ export function HomePage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {categories.map((cat) => {
               const isLiveBird = LIVE_BIRD_SLUGS.includes(cat.slug);
+              const media = resolveCategoryOrProductMedia({
+                slug: cat.slug,
+                name: cat.name,
+                fallbackImage: cat.image,
+              });
               return (
                 <Link
                   key={cat._id}
                   to={`/shop?category=${cat.slug}`}
-                  className="group relative overflow-hidden rounded-[22px] bg-[#FFF0EA] border border-[#f5d8cc] shadow-[0_6px_22px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_32px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
+                  className="group relative overflow-hidden rounded-[22px] bg-white border border-[#f5d8cc] shadow-[0_6px_22px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_32px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
                 >
                   <div className="aspect-[4/3] sm:aspect-square w-full overflow-hidden">
-                    <img
-                      src={resolveImageUrl(cat.image)}
+                    <HoverVideoMedia
+                      image={media.image}
+                      video={media.video}
                       alt={cat.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      isStudio={media.isStudio}
+                      badgePosition="top-right"
                     />
                   </div>
 
                   {/* Subtle bottom gradient for crisp white title */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
 
                   {/* Clean Top-Left Category Type Pill */}
                   <span
-                    className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs ${
+                    className={`absolute top-3 left-3 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs ${
                       isLiveBird
                         ? 'bg-[#DC0000] text-white'
                         : 'bg-white/95 text-[#1E8E3E]'
@@ -214,7 +222,7 @@ export function HomePage() {
                   </span>
 
                   {/* Bottom Title Only — Clean, Big, Zero Clutter */}
-                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-2">
+                  <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
                     <h3 className="text-[17px] sm:text-[20px] font-extrabold text-white leading-tight drop-shadow-xs">
                       {cat.name}
                     </h3>

@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { resolveImageUrl } from '../lib/format';
+import { resolveCategoryOrProductMedia } from '../lib/mediaMap';
 import { ProductCard } from '../components/shop/ProductCard';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 
-const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent'];
+const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent', 'gavrani'];
 
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -122,21 +122,26 @@ export function ShopPage() {
 
           {categories.map((cat) => {
             const active = activeCategory === cat.slug;
+            const media = resolveCategoryOrProductMedia({
+              slug: cat.slug,
+              name: cat.name,
+              fallbackImage: cat.image,
+            });
             return (
               <button
                 key={cat._id}
                 type="button"
                 onClick={() => handleCategoryChange(cat.slug)}
-                className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] border-2 transition-all cursor-pointer ${
+                className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] bg-white border-2 transition-all cursor-pointer ${
                   active
                     ? 'border-[#DC0000] ring-3 ring-[#DC0000]/15 shadow-md'
                     : 'border-gray-200 hover:border-[#EE3E42]'
                 }`}
               >
                 <img
-                  src={resolveImageUrl(cat.image)}
+                  src={media.image}
                   alt={cat.name}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className={`h-full w-full ${media.isStudio ? 'object-contain bg-white' : 'object-cover'} transition-transform duration-300 group-hover:scale-105`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                 <span className="absolute inset-x-2 bottom-2 text-left text-[12px] font-extrabold text-white leading-tight line-clamp-2">
