@@ -120,31 +120,8 @@ export function AdminOrdersPage() {
         ) : (
           orders.map((order) => {
             const expanded = expandedId === order._id;
-            const handleTrackingSave = async (order) => {
-    const draft = partnerDrafts[order._id] || {
-      name: order.deliveryPartner?.name || '',
-      phone: order.deliveryPartner?.phone || '',
-      note: order.trackingNote || '',
-      paymentStatus: order.paymentStatus || 'Pending',
-    };
-    try {
-      await apiRequest(`/api/admin/orders/${order._id}/status`, {
-        method: 'PUT',
-        body: {
-          deliveryPartnerName: draft.name,
-          deliveryPartnerPhone: draft.phone,
-          trackingNote: draft.note,
-          paymentStatus: draft.paymentStatus,
-        },
-      });
-      showToast(`Tracking details saved for ${order.orderId}.`);
-      await loadOrders();
-    } catch (err) {
-      showToast(err.message, 'error');
-    }
-  };
 
-  return (
+            return (
               <div
                 key={order._id}
                 className="rounded-[8px] bg-white border border-black/10 overflow-hidden"
@@ -200,6 +177,11 @@ export function AdminOrdersPage() {
                             <span>
                               {item.name} — <strong>{item.weightLabel}</strong> × {item.quantity} (
                               {formatINR(item.pricePerKg)}/KG)
+                              {item.prepStyle && (
+                                <span className="ml-1.5 inline-block rounded-full bg-[#FFF0EA] border border-[#f5cfc0] px-2 py-0.5 text-[10px] font-bold text-[#DC0000]">
+                                  {item.prepStyle}
+                                </span>
+                              )}
                             </span>
                             <span className="font-semibold text-[#234386]">
                               {formatINR(item.lineTotal)}

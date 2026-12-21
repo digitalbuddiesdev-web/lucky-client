@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Outlet, useLocation } from 'react-router-
 import { AuthProvider } from './context/AuthContext';
 import { StoreProvider } from './context/StoreContext';
 import { CartProvider } from './context/CartContext';
+import { FavouritesProvider } from './context/FavouritesContext';
 import { ToastProvider } from './components/ui/Toast';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
@@ -27,6 +28,12 @@ const TrackOrderPage = lazy(() =>
 );
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const BulkOrderPage = lazy(() =>
+  import('./pages/BulkOrderPage').then((m) => ({ default: m.BulkOrderPage }))
+);
+const FavouritesPage = lazy(() =>
+  import('./pages/FavouritesPage').then((m) => ({ default: m.FavouritesPage }))
 );
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const AccountPage = lazy(() =>
@@ -96,44 +103,48 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <StoreProvider>
-            <CartProvider>
-              <ScrollToTop />
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  {/* Customer Storefront */}
-                  <Route element={<StorefrontLayout />}>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/shop" element={<ShopPage />} />
-                    <Route path="/product/:slug" element={<ProductDetailPage />} />
-                    <Route path="/checkout" element={<CheckoutPage />} />
-                    <Route
-                      path="/order-confirmation/:orderId"
-                      element={<OrderConfirmationPage />}
-                    />
-                    <Route path="/track-order" element={<TrackOrderPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/auth" element={<AuthPage />} />
-                    <Route path="/account" element={<AccountPage />} />
-                  </Route>
+            <FavouritesProvider>
+              <CartProvider>
+                <ScrollToTop />
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    {/* Customer Storefront */}
+                    <Route element={<StorefrontLayout />}>
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="/shop" element={<ShopPage />} />
+                      <Route path="/favourites" element={<FavouritesPage />} />
+                      <Route path="/product/:slug" element={<ProductDetailPage />} />
+                      <Route path="/checkout" element={<CheckoutPage />} />
+                      <Route
+                        path="/order-confirmation/:orderId"
+                        element={<OrderConfirmationPage />}
+                      />
+                      <Route path="/track-order" element={<TrackOrderPage />} />
+                      <Route path="/bulk-order" element={<BulkOrderPage />} />
+                      <Route path="/contact" element={<ContactPage />} />
+                      <Route path="/auth" element={<AuthPage />} />
+                      <Route path="/account" element={<AccountPage />} />
+                    </Route>
 
-                  {/* Admin Login & Dashboard */}
-                  <Route path="/admin/login" element={<AdminLoginPage />} />
-                  <Route path="/admin" element={<AdminLayout />}>
-                    <Route index element={<AdminOverviewPage />} />
-                    <Route path="products" element={<AdminProductsPage />} />
-                    <Route path="categories" element={<AdminCategoriesPage />} />
-                    <Route path="orders" element={<AdminOrdersPage />} />
-                    <Route path="delivery" element={<AdminDeliveryPage />} />
-                    <Route path="settings" element={<AdminSettingsPage />} />
-                  </Route>
+                    {/* Admin Login & Dashboard */}
+                    <Route path="/admin/login" element={<AdminLoginPage />} />
+                    <Route path="/admin" element={<AdminLayout />}>
+                      <Route index element={<AdminOverviewPage />} />
+                      <Route path="products" element={<AdminProductsPage />} />
+                      <Route path="categories" element={<AdminCategoriesPage />} />
+                      <Route path="orders" element={<AdminOrdersPage />} />
+                      <Route path="delivery" element={<AdminDeliveryPage />} />
+                      <Route path="settings" element={<AdminSettingsPage />} />
+                    </Route>
 
-                  {/* Fallback */}
-                  <Route element={<StorefrontLayout />}>
-                    <Route path="*" element={<HomePage />} />
-                  </Route>
-                </Routes>
-              </Suspense>
-            </CartProvider>
+                    {/* Fallback */}
+                    <Route element={<StorefrontLayout />}>
+                      <Route path="*" element={<HomePage />} />
+                    </Route>
+                  </Routes>
+                </Suspense>
+              </CartProvider>
+            </FavouritesProvider>
           </StoreProvider>
         </AuthProvider>
       </ToastProvider>

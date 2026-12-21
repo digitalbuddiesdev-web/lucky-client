@@ -11,13 +11,13 @@ export function Button({
   ...props
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold text-center transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center gap-2 rounded-full font-bold text-center transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variants = {
-    primary: 'bg-[#D11243] text-white hover:bg-[#b00f38] shadow-sm',
-    secondary: 'bg-white border border-[#D11243] text-[#D11243] hover:bg-[#FDF2F4]',
-    outlineIndigo: 'bg-white border border-gray-300 text-[#1f2937] hover:border-[#D11243] hover:text-[#D11243]',
-    white: 'bg-white text-[#D11243] hover:bg-[#FDF2F4] shadow-sm',
+    primary: 'bg-[#EE3E42] text-white hover:bg-[#DC0000] shadow-sm',
+    secondary: 'bg-white border border-[#EE3E42] text-[#DC0000] hover:bg-[#FFF0EA]',
+    outlineIndigo: 'bg-white border border-gray-300 text-[#1f2937] hover:border-[#EE3E42] hover:text-[#DC0000]',
+    white: 'bg-white text-[#DC0000] hover:bg-[#FFF0EA] shadow-sm',
   };
 
   const sizes = {

@@ -11,8 +11,8 @@ const DEFAULT_SETTINGS = {
   upiId: 'luckychicken@upi',
   upiDisplayName: 'Lucky Chicken Fresh Retail',
   razorpayEnabled: false,
-  phone: '+91 98200 12345',
-  whatsapp: '919820012345',
+  phone: '+91 90211 22131',
+  whatsapp: '919021122131',
   email: 'hello@luckychicken.in',
   address: 'Sitabuldi Main Road, Nagpur, Maharashtra 440012',
   mapsEmbedUrl: 'https://www.google.com/maps?q=Nagpur,Maharashtra&output=embed',
@@ -29,7 +29,16 @@ export function StoreProvider({ children }) {
   const refreshSettings = async () => {
     try {
       const data = await apiRequest('/api/delivery/settings');
-      if (data.settings) setSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+      if (data.settings) {
+        const s = { ...DEFAULT_SETTINGS, ...data.settings };
+        if (String(s.phone || '').replace(/\D/g, '').endsWith('9820012345')) {
+          s.phone = DEFAULT_SETTINGS.phone;
+        }
+        if (String(s.whatsapp || '').replace(/\D/g, '').endsWith('9820012345')) {
+          s.whatsapp = DEFAULT_SETTINGS.whatsapp;
+        }
+        setSettings(s);
+      }
     } catch {
       // Fallback gracefully to default display values
     }

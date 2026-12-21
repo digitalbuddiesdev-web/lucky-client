@@ -145,25 +145,29 @@ export function AdminDeliveryPage() {
         className="rounded-[8px] bg-white p-6 border border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
       >
         <div>
-          <label className="block text-xs font-medium text-[#234386] mb-1">PIN Code *</label>
+          <label htmlFor="pin-input" className="block text-xs font-medium text-[#234386] mb-1">PIN Code *</label>
           <input
+            id="pin-input"
             required
+            inputMode="numeric"
+            pattern="[0-9]{6}"
             maxLength={6}
             value={newZone.pincode}
             onChange={(e) =>
               setNewZone({ ...newZone, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
             }
-            placeholder="411005"
+            placeholder="440012"
             className="editorial-input !py-2"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-[#234386] mb-1">Area *</label>
+          <label htmlFor="area-input" className="block text-xs font-medium text-[#234386] mb-1">Area *</label>
           <input
+            id="area-input"
             required
             value={newZone.area}
             onChange={(e) => setNewZone({ ...newZone, area: e.target.value })}
-            placeholder="Shivaji Nagar"
+            placeholder="Sitabuldi, Dhantoli"
             className="editorial-input !py-2"
           />
         </div>
@@ -213,6 +217,8 @@ export function AdminDeliveryPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteZone(z._id)}
+                    aria-label={`Remove PIN code ${z.pincode}`}
+                    title={`Remove PIN code ${z.pincode}`}
                     className="text-black/35 hover:text-[#ed7328] cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />

@@ -87,6 +87,7 @@ export function CheckoutPage() {
         items: items.map((i) => ({
           productId: i.productId,
           weightGrams: i.weightGrams,
+          prepStyle: i.prepStyle,
           quantity: i.quantity,
         })),
       },
@@ -147,6 +148,7 @@ export function CheckoutPage() {
       items: items.map((i) => ({
         productId: i.productId,
         weightGrams: i.weightGrams,
+        prepStyle: i.prepStyle,
         quantity: i.quantity,
       })),
       customer: {
@@ -571,10 +573,15 @@ export function CheckoutPage() {
                       className="h-14 w-14 rounded-[8px] object-cover shrink-0 bg-[#fbf9f6]"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-[#234386] truncate">{item.name}</p>
+                      <p className="font-medium text-[#1f2937] truncate">{item.name}</p>
                       <p className="text-xs text-black/55">
                         {item.weightLabel} × {item.quantity} ({formatINR(item.pricePerKg)}/KG)
                       </p>
+                      {item.prepStyle && (
+                        <span className="mt-1 inline-block rounded-full bg-[#FFF0EA] border border-[#f5cfc0] px-2 py-0.5 text-[10px] font-bold text-[#DC0000]">
+                          {item.prepStyle}
+                        </span>
+                      )}
                     </div>
                     <span className="font-semibold text-[#234386]">
                       {formatINR(item.lineTotal)}

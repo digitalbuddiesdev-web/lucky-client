@@ -109,6 +109,7 @@ export function OrderConfirmationPage() {
                   <span className="font-medium text-[#234386]">{item.name}</span>
                   <span className="block text-xs text-black/55">
                     {item.weightLabel} × {item.quantity} ({formatINR(item.pricePerKg)}/KG)
+                    {item.prepStyle ? ` · ${item.prepStyle}` : ''}
                   </span>
                 </div>
                 <span className="font-semibold text-[#234386]">{formatINR(item.lineTotal)}</span>

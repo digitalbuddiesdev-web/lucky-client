@@ -262,7 +262,8 @@ export function TrackOrderPage() {
                   {order.items.map((item, idx) => (
                     <li key={idx} className="flex justify-between gap-2 text-xs">
                       <span>
-                        {item.name} ({item.weightLabel} × {item.quantity})
+                        {item.name} ({item.weightLabel} × {item.quantity}
+                        {item.prepStyle ? ` · ${item.prepStyle}` : ''})
                       </span>
                       <span className="font-semibold text-[#234386]">
                         {formatINR(item.lineTotal)}

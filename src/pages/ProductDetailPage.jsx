@@ -5,15 +5,18 @@ import {
   Minus,
   Scale,
   Check,
-  X,
   Zap,
   ThermometerSnowflake,
   ShieldCheck,
   ChevronRight,
+  AlertCircle,
+  Heart,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { PREP_STYLE_OPTIONS } from '../lib/constants';
 import { calculatePrice, formatINR, formatWeight, resolveImageUrl } from '../lib/format';
 import { useCart } from '../context/CartContext';
+import { useFavourites } from '../context/FavouritesContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../components/ui/Toast';
 import { Button } from '../components/ui/Button';
@@ -21,24 +24,10 @@ import { ErrorBanner } from '../components/ui/ErrorBanner';
 import { ProductCard } from '../components/shop/ProductCard';
 import { PincodeChecker } from '../components/shop/PincodeChecker';
 
-const WHAT_YOU_GET = [
-  'Humanely raised farm-fresh chicken',
-  '100% free from added hormones & antibiotic residue',
-  'Artisanal cuts trimmed cleanly by trained butchers',
-  'Hygienically cleaned & sealed pack',
-  'Net weight of prepped meat only — zero waste billed',
-  'Chilled at 0°–4°C — never frozen',
-];
-
-const WHAT_YOU_DONT_GET = [
-  'Growth promoters or artificial additives',
-  'Frozen / thawed old stock',
-  'Hidden fat or uncleaned trimmings',
-];
-
 export function ProductDetailPage() {
   const { slug } = useParams();
   const { addItem } = useCart();
+  const { isFavourite, toggleFavourite } = useFavourites();
   const { settings } = useStore();
   const { showToast } = useToast();
 
@@ -49,6 +38,8 @@ export function ProductDetailPage() {
   const [selectedWeight, setSelectedWeight] = useState(500);
   const [useCustom, setUseCustom] = useState(false);
   const [customGrams, setCustomGrams] = useState(750);
+  const [selectedPrep, setSelectedPrep] = useState('');
+  const [prepError, setPrepError] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
   const loadProduct = async () => {
@@ -61,6 +52,8 @@ export function ProductDetailPage() {
       const weights = d.product?.availableWeightsGrams || [500];
       setSelectedWeight(weights.includes(500) ? 500 : weights[0]);
       setUseCustom(false);
+      setSelectedPrep('');
+      setPrepError(false);
       setQuantity(1);
     } catch (err) {
       setProduct(null);
@@ -94,6 +87,11 @@ export function ProductDetailPage() {
 
   const handleAdd = () => {
     if (!product || !product.isAvailable) return;
+    if (!selectedPrep) {
+      setPrepError(true);
+      showToast('Please select Chamdi nikal ke or Bhuna Hua Chicken.', 'error');
+      return;
+    }
     if (useCustom && !isCustomValid) {
       showToast(
         `Please enter a whole-gram weight between ${minCustom}g and ${maxCustom}g.`,
@@ -101,14 +99,16 @@ export function ProductDetailPage() {
       );
       return;
     }
-    addItem(product, activeGrams, quantity);
-    showToast(`Added ${quantity} × ${product.name} (${formatWeight(activeGrams)}) to your cart.`);
+    addItem(product, activeGrams, quantity, selectedPrep);
+    showToast(
+      `Added ${quantity} × ${product.name} (${formatWeight(activeGrams)} · ${selectedPrep}) to cart.`
+    );
   };
 
   if (loading) {
     return (
       <div className="mx-auto max-w-[1280px] px-4 py-12">
-        <div className="h-[440px] rounded-[12px] bg-[#f7f7f7] animate-pulse" />
+        <div className="h-[440px] rounded-[20px] bg-[#FFF0EA] animate-pulse" />
       </div>
     );
   }
@@ -118,8 +118,8 @@ export function ProductDetailPage() {
       <div className="mx-auto max-w-2xl px-4 py-16 space-y-5">
         <ErrorBanner message={error} onRetry={loadProduct} />
         <div className="text-center">
-          <Button to="/shop" variant="outlineIndigo">
-            Back to All Cuts
+          <Button to="/shop" variant="secondary">
+            Back to All Items
           </Button>
         </div>
       </div>
@@ -131,7 +131,7 @@ export function ProductDetailPage() {
       <div className="mx-auto max-w-[1280px] px-4 py-20 text-center">
         <h1 className="text-[28px] font-extrabold text-[#1f2937]">Product Not Found</h1>
         <Button to="/shop" className="mt-5">
-          Back to All Cuts
+          Back to All Items
         </Button>
       </div>
     );
@@ -139,128 +139,216 @@ export function ProductDetailPage() {
 
   const weights = product.availableWeightsGrams?.length
     ? product.availableWeightsGrams
-    : [250, 500, 750, 1000, 1500, 2000, 3000];
+    : [250, 500, 750, 1000, 1500, 2000];
 
   return (
-    <div className="bg-white pb-24">
+    <div className="bg-white pb-28">
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-6 sm:py-8">
         {/* Breadcrumb */}
         <nav className="flex flex-wrap items-center gap-1.5 text-[12px] text-gray-500 mb-6">
-          <Link to="/" className="hover:text-[#D11243]">
+          <Link to="/" className="hover:text-[#DC0000]">
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <Link to={`/shop?category=${product.category?.slug || ''}`} className="hover:text-[#D11243]">
+          <Link to={`/shop?category=${product.category?.slug || ''}`} className="hover:text-[#DC0000]">
             {product.category?.name || 'Chicken'}
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <span className="font-semibold text-[#1f2937]">{product.name}</span>
+          <span className="font-bold text-[#1f2937]">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* Left Image Gallery */}
+          {/* Left Image + Storage Card */}
           <div className="lg:col-span-6 space-y-5">
-            <div className="relative overflow-hidden rounded-[14px] border border-gray-200 bg-[#f7f7f7]">
+            <div className="relative overflow-hidden rounded-[22px] border border-gray-200 bg-[#FFF0EA] shadow-sm">
               <img
                 src={resolveImageUrl(product.images?.[0])}
                 alt={product.name}
                 className="w-full aspect-[4/3] object-cover"
               />
-              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-[6px] bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1d9b5e] shadow-sm">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Fresh · 0°–4°C Chilled
-              </span>
+              {product.badge && (
+                <span className="absolute top-4 left-4 rounded-full bg-[#DC0000] px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+                  {product.badge}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const currentlyFav = isFavourite(product._id);
+                  toggleFavourite(product);
+                  showToast(
+                    currentlyFav
+                      ? `Removed ${product.name} from Favourites.`
+                      : `Saved ${product.name} to Favourites!`
+                  );
+                }}
+                aria-label="Toggle favourite"
+                className={`absolute top-4 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-md transition-transform hover:scale-110 active:scale-95 cursor-pointer ${
+                  isFavourite(product._id) ? 'text-[#DC0000]' : 'text-gray-400 hover:text-[#DC0000]'
+                }`}
+              >
+                <Heart
+                  className={`h-5 w-5 ${isFavourite(product._id) ? 'fill-[#DC0000]' : ''}`}
+                />
+              </button>
             </div>
 
-            <div className="rounded-[12px] border border-gray-200 bg-[#f9fafb] p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#D11243] mb-2.5">
+            {/* ABIS Pro-style Storage Instructions Card */}
+            <div className="rounded-[18px] bg-[#FFF0EA] border border-[#f5d8cc] p-4 flex flex-wrap items-center justify-around gap-4 text-center">
+              <div className="flex items-center gap-2.5">
+                <span className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-[#DC0000] shadow-xs">
+                  <ThermometerSnowflake className="h-5 w-5" />
+                </span>
+                <div className="text-left">
+                  <p className="text-[12px] font-extrabold text-[#1f2937]">Chill Below 4°C</p>
+                  <p className="text-[11px] text-gray-600">0° – 4°C · Never Frozen</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-[#1E8E3E] shadow-xs">
+                  <ShieldCheck className="h-5 w-5" />
+                </span>
+                <div className="text-left">
+                  <p className="text-[12px] font-extrabold text-[#1f2937]">Cut Fresh on Order</p>
+                  <p className="text-[11px] text-gray-600">Hygienically Cleaned</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-[18px] border border-gray-200 bg-[#f9fafb] p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#DC0000] mb-2.5">
                 Check Doorstep Delivery
               </p>
               <PincodeChecker compact />
             </div>
           </div>
 
-          {/* Right Product Info & Weight Config */}
+          {/* Right Product Details, Compulsory Prep Option & Weight Cards */}
           <div className="lg:col-span-6 space-y-5">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#D11243]">
-                  <span className="h-2 w-2 rounded-full bg-[#D11243]" />
+                <span className="inline-flex h-4.5 w-4.5 items-center justify-center rounded-[4px] border border-[#9b3d1e]">
+                  <span className="h-2 w-2 rounded-full bg-[#9b3d1e]" />
                 </span>
-                <span className="text-[12px] font-semibold text-gray-500">
+                <span className="text-[12px] font-bold text-gray-500">
                   {product.category?.name}
                 </span>
-                {product.badge && (
-                  <span className="rounded-[4px] bg-[#FDF2F4] px-2 py-0.5 text-[11px] font-bold text-[#D11243]">
-                    {product.badge}
-                  </span>
-                )}
-              </div>
-
-              <h1 className="text-[26px] sm:text-[32px] font-extrabold text-[#1f2937] leading-tight">
-                {product.name}
-              </h1>
-
-              {/* Spec Chips */}
-              <div className="mt-3 flex flex-wrap gap-2 text-[12px] font-semibold text-[#1f2937]">
-                <span className="rounded-full bg-[#f7f7f7] px-3 py-1">
-                  {isCustomValid ? formatWeight(activeGrams) : 'Custom'}
-                </span>
-                <span className="rounded-full bg-[#f7f7f7] px-3 py-1">
-                  {product.servesHint || 'Fresh cut'}
-                </span>
-                <span className="rounded-full bg-[#dcf5e8] text-[#1d9b5e] px-3 py-1">
+                <span className="rounded-full bg-[#dcf5e8] text-[#1E8E3E] px-2.5 py-0.5 text-[11px] font-bold">
                   {formatINR(product.pricePerKg)} / KG
                 </span>
               </div>
+
+              <h1 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight">
+                {product.name}
+              </h1>
+
+              <p className="mt-2 text-[14px] leading-relaxed text-gray-600">
+                {product.description || product.shortDescription}
+              </p>
             </div>
 
-            <p className="text-[14px] leading-relaxed text-gray-600">
-              {product.description || product.shortDescription}
-            </p>
+            {/* COMPULSORY PREPARATION OPTION (Chamdi / Without Skin / Bhuna Hua Chicken) */}
+            <div
+              className={`rounded-[18px] border-2 p-5 space-y-3 transition-colors ${
+                prepError
+                  ? 'border-[#DC0000] bg-[#FFF0EA]'
+                  : 'border-[#f5d8cc] bg-[#FFF0EA]/55'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[14px] font-extrabold text-[#1f2937]">
+                  Choose Preparation Style <span className="text-[#DC0000]">*</span>
+                </span>
+                <span className="rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  Compulsory
+                </span>
+              </div>
 
-            {/* Weight Selector Box */}
-            <div className="rounded-[12px] border border-gray-200 bg-white p-5 space-y-4 shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {PREP_STYLE_OPTIONS.map((option) => {
+                  const active = selectedPrep === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => {
+                        setSelectedPrep(option);
+                        setPrepError(false);
+                      }}
+                      className={`flex items-center justify-between gap-2 rounded-[14px] border-2 px-3.5 py-3 text-[13px] font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#DC0000] border-[#DC0000] text-white shadow-sm'
+                          : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
+                      }`}
+                    >
+                      <span className="truncate">{option}</span>
+                      {active ? (
+                        <Check className="h-4 w-4 shrink-0" strokeWidth={3} />
+                      ) : (
+                        <span className="h-4 w-4 rounded-full border border-gray-300 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {prepError && (
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#DC0000]">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  Please select Chamdi nikal ke or Bhuna Hua Chicken before adding to cart.
+                </p>
+              )}
+            </div>
+
+            {/* Select Weight Box (ABIS Pro clean stacked / pill weight cards) */}
+            <div className="rounded-[18px] border border-gray-200 bg-white p-5 space-y-4 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#1f2937]">
-                  <Scale className="h-4 w-4 text-[#D11243]" />
+                <span className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-[#1f2937]">
+                  <Scale className="h-4 w-4 text-[#DC0000]" />
                   Select Weight
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D11243]">
-                  <Zap className="h-3.5 w-3.5 fill-[#D11243]" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DC0000]">
+                  <Zap className="h-3.5 w-3.5 fill-[#DC0000]" />
                   {settings.estimatedDeliveryTime}
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                {weights.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => {
-                      setUseCustom(false);
-                      setSelectedWeight(g);
-                    }}
-                    className={`rounded-[8px] px-3 py-2 text-[12px] font-semibold border transition-colors cursor-pointer ${
-                      !useCustom && selectedWeight === g
-                        ? 'bg-[#FDF2F4] border-[#D11243] text-[#D11243]'
-                        : 'bg-white border-gray-200 text-gray-700 hover:border-[#D11243]'
-                    }`}
-                  >
-                    {formatWeight(g)} · {formatINR(calculatePrice(product.pricePerKg, g))}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {weights.map((g) => {
+                  const active = !useCustom && selectedWeight === g;
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => {
+                        setUseCustom(false);
+                        setSelectedWeight(g);
+                      }}
+                      className={`rounded-[14px] px-3.5 py-2.5 text-left border-2 transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
+                          : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
+                      }`}
+                    >
+                      <span className="block text-[13px] font-extrabold">{formatWeight(g)}</span>
+                      <span className="block text-[12px] font-bold opacity-85">
+                        {formatINR(calculatePrice(product.pricePerKg, g))}
+                      </span>
+                    </button>
+                  );
+                })}
                 {product.allowCustomWeight && (
                   <button
                     type="button"
                     onClick={() => setUseCustom(true)}
-                    className={`rounded-[8px] px-3 py-2 text-[12px] font-semibold border transition-colors cursor-pointer ${
+                    className={`rounded-[14px] px-3.5 py-2.5 text-left border-2 transition-all cursor-pointer ${
                       useCustom
-                        ? 'bg-[#D11243] border-[#D11243] text-white'
-                        : 'bg-white border-[#D11243]/50 text-[#D11243]'
+                        ? 'bg-[#DC0000] border-[#DC0000] text-white'
+                        : 'bg-[#FFF0EA] border-[#f5cfc0] text-[#DC0000]'
                     }`}
                   >
-                    Custom Weight
+                    <span className="block text-[13px] font-extrabold">Custom</span>
+                    <span className="block text-[11px] font-semibold opacity-85">Enter grams</span>
                   </button>
                 )}
               </div>
@@ -276,7 +364,7 @@ export function ProductDetailPage() {
                       value={customGrams}
                       onChange={(e) => setCustomGrams(e.target.value)}
                       className={`editorial-input w-36 ${
-                        !isCustomValid ? '!border-[#D11243]' : ''
+                        !isCustomValid ? '!border-[#DC0000]' : ''
                       }`}
                       placeholder="e.g. 1250"
                     />
@@ -285,7 +373,7 @@ export function ProductDetailPage() {
                     </span>
                   </div>
                   {!isCustomValid && (
-                    <p className="text-xs font-medium text-[#D11243]">
+                    <p className="text-xs font-semibold text-[#DC0000]">
                       Enter a whole number between {minCustom}g and {maxCustom}g.
                     </p>
                   )}
@@ -294,22 +382,22 @@ export function ProductDetailPage() {
 
               <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="text-[12px] font-semibold text-gray-500">Packs</span>
-                  <div className="inline-flex items-center rounded-[8px] border border-[#D11243] bg-white">
+                  <span className="text-[12px] font-bold text-gray-500">Packs</span>
+                  <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="p-2 text-[#D11243] hover:bg-[#FDF2F4] cursor-pointer"
+                      className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="w-8 text-center text-sm font-bold text-[#D11243]">
+                    <span className="w-8 text-center text-sm font-extrabold text-[#1f2937]">
                       {quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.min(25, q + 1))}
-                      className="p-2 text-[#D11243] hover:bg-[#FDF2F4] cursor-pointer"
+                      className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -318,9 +406,10 @@ export function ProductDetailPage() {
 
                 <div className="text-right">
                   <span className="block text-[11px] text-gray-500">
-                    {formatINR(product.pricePerKg)} × {((isCustomValid ? activeGrams : 0) / 1000).toFixed(2)} KG × {quantity}
+                    {formatINR(product.pricePerKg)} ×{' '}
+                    {((isCustomValid ? activeGrams : 0) / 1000).toFixed(2)} KG × {quantity}
                   </span>
-                  <span className="block text-[26px] font-extrabold text-[#1f2937] leading-none">
+                  <span className="block text-[26px] font-extrabold text-[#DC0000] leading-none">
                     {formatINR(lineTotal)}
                   </span>
                 </div>
@@ -337,68 +426,11 @@ export function ProductDetailPage() {
                   ? 'Out of Stock'
                   : !isCustomValid
                     ? 'Enter Valid Weight'
-                    : `Add to Cart — ${formatINR(lineTotal)}`}
+                    : `ADD TO CART — ${formatINR(lineTotal)}`}
               </Button>
-            </div>
-
-            {/* Nutrition per 100g & Storage Info */}
-            <div className="rounded-[12px] bg-[#f7f7f7] p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              {[
-                { label: 'Energy', val: '127 kcal' },
-                { label: 'Protein', val: '21.6 g' },
-                { label: 'Fat', val: '4.5 g' },
-                { label: 'Carbs', val: '0 g' },
-              ].map((n) => (
-                <div key={n.label} className="rounded-[8px] bg-white p-2.5 border border-gray-100">
-                  <span className="block text-[10px] font-semibold uppercase text-gray-500">
-                    {n.label}
-                  </span>
-                  <span className="block text-[14px] font-extrabold text-[#1f2937] mt-0.5">
-                    {n.val}
-                  </span>
-                </div>
-              ))}
-              <p className="col-span-full text-[11px] text-gray-500 flex items-center justify-center gap-1.5 pt-1">
-                <ThermometerSnowflake className="h-3.5 w-3.5 text-[#D11243]" />
-                Approximate values per 100g raw chicken. Store chilled at 0°–4°C; do not refreeze.
-              </p>
             </div>
           </div>
         </div>
-
-        {/* Licious Signature "What You Get ✓" vs "What You Don't Get ✕" */}
-        <section className="mt-12 rounded-[14px] bg-[#FDF2F4] border border-[#f5dfe4] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <h2 className="text-[18px] font-extrabold text-[#1f2937] mb-4">
-              What you <span className="text-[#1d9b5e]">get</span>
-            </h2>
-            <ul className="space-y-2.5">
-              {WHAT_YOU_GET.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-[13px] text-gray-700">
-                  <span className="h-5 w-5 rounded-full bg-[#dcf5e8] text-[#1d9b5e] flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2 className="text-[18px] font-extrabold text-[#1f2937] mb-4">
-              What you <span className="text-[#D11243]">don&rsquo;t get</span>
-            </h2>
-            <ul className="space-y-2.5">
-              {WHAT_YOU_DONT_GET.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 text-[13px] text-gray-700">
-                  <span className="h-5 w-5 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
 
         {/* Related Products */}
         {related.length > 0 && (
@@ -406,8 +438,8 @@ export function ProductDetailPage() {
             <h2 className="text-[22px] font-extrabold text-[#1f2937] mb-5">
               You may also like
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {related.slice(0, 4).map((item) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {related.slice(0, 3).map((item) => (
                 <ProductCard key={item._id} product={item} />
               ))}
             </div>
@@ -415,27 +447,28 @@ export function ProductDetailPage() {
         )}
       </div>
 
-      {/* Fixed Sticky Bottom Buy Bar (Licious PDP signature) */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          <div className="hidden sm:flex items-center gap-3 min-w-0">
+      {/* Fixed Sticky Bottom Buy Bar (Desktop & Tablet; mobile uses bottom nav + inline CTA) */}
+      <div className="hidden md:block fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <div className="mx-auto max-w-[1280px] px-6 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
             <img
               src={resolveImageUrl(product.images?.[0])}
               alt={product.name}
-              className="h-11 w-11 rounded-[8px] object-cover border border-gray-200"
+              className="h-11 w-11 rounded-[10px] object-cover border border-gray-200"
             />
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-[#1f2937] truncate">{product.name}</p>
+              <p className="text-[14px] font-extrabold text-[#1f2937] truncate">{product.name}</p>
               <p className="text-[11px] text-gray-500">
-                {isCustomValid ? formatWeight(activeGrams) : 'Custom'} · {settings.estimatedDeliveryTime}
+                {isCustomValid ? formatWeight(activeGrams) : 'Custom'}
+                {selectedPrep ? ` · ${selectedPrep}` : ' · Select preparation style'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
-            <div>
-              <span className="block text-[10px] text-gray-500">Total (incl. taxes)</span>
-              <span className="text-[19px] font-extrabold text-[#D11243]">
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <span className="block text-[10px] text-gray-500">Total</span>
+              <span className="text-[20px] font-extrabold text-[#DC0000]">
                 {formatINR(lineTotal)}
               </span>
             </div>
@@ -444,9 +477,9 @@ export function ProductDetailPage() {
               size="md"
               disabled={!product.isAvailable || !isCustomValid}
               onClick={handleAdd}
-              className="min-w-[140px]"
+              className="min-w-[150px]"
             >
-              {!product.isAvailable ? 'Out of Stock' : 'Add'}
+              {!product.isAvailable ? 'Out of Stock' : 'ADD +'}
             </Button>
           </div>
         </div>

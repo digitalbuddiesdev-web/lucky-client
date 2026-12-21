@@ -1,3 +1,5 @@
+export const PREP_STYLE_OPTIONS = ['Chamdi nikal ke', 'Bhuna Hua Chicken'];
+
 export const WEIGHT_OPTIONS = [
   { grams: 250, label: '250 g' },
   { grams: 500, label: '500 g' },

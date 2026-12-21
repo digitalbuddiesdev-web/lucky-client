@@ -6,6 +6,8 @@ import { resolveImageUrl } from '../lib/format';
 import { ProductCard } from '../components/shop/ProductCard';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 
+const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent'];
+
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = searchParams.get('category') || 'all';
@@ -68,58 +70,53 @@ export function ShopPage() {
 
   return (
     <div className="bg-white min-h-screen">
-      {/* Blush-Pink Category Hero Banner (Licious /chicken theme) */}
-      <section className="bg-[#FDF2F4] border-b border-[#f5dfe4] py-7 sm:py-9">
+      {/* ABIS Pro Soft Peach Category Header */}
+      <section className="bg-[#FFF0EA] border-b border-[#f5d8cc] py-7">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1d9b5e]">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E8E3E]">
               <ShieldCheck className="h-4 w-4" />
-              Fresh · Chilled 0°–4°C · Antibiotic-Residue Free
+              Fresh · Cut to Order · Chamdi nikal ke / Bhuna Hua Chicken
             </p>
             <h1 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] mt-1 leading-tight">
-              {activeCatObj ? activeCatObj.name : 'Fresh Chicken Cuts'}
+              {activeCatObj ? activeCatObj.name : 'All Chicken Cuts'}
             </h1>
             <p className="text-[13px] text-gray-600 mt-1 max-w-xl">
               {activeCatObj?.description ||
-                'Safe without a doubt. Pick your cut, choose your exact weight, and get doorstep delivery.'}
+                'Choose from Live Bird (Cockerel, Hyderabadi, Layer, Broiler, Parent) and Dressed Meat (Boneless, Leg, Wings, Lollipop).'}
             </p>
           </div>
-          <div className="rounded-full bg-white border-2 border-[#f3c4cf] px-4 py-2 text-center shadow-sm">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1d9b5e]">
-              Nothing Hidden
+          <div className="rounded-full bg-white border border-[#f5cfc0] px-4 py-2 text-center shadow-xs">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1E8E3E]">
+              100% Fresh
             </span>
-            <span className="block text-[14px] font-extrabold text-[#D11243]">
-              100% FRESH &amp; SAFE
+            <span className="block text-[13px] font-extrabold text-[#DC0000]">
+              {products.length} Item{products.length !== 1 ? 's' : ''}
             </span>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-7">
-        {/* Circular Thumbnail Subcategory Tabs */}
-        <div className="flex flex-nowrap gap-4 sm:gap-6 overflow-x-auto no-scrollbar pb-3 mb-5 border-b border-gray-100">
+        {/* Big Visual Category Selector Strip */}
+        <div className="flex flex-nowrap gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-4 mb-6 border-b border-gray-100">
           <button
             type="button"
             onClick={() => handleCategoryChange('all')}
-            className="flex flex-col items-center shrink-0 cursor-pointer group"
+            className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] border-2 transition-all cursor-pointer ${
+              activeCategory === 'all'
+                ? 'border-[#DC0000] ring-3 ring-[#DC0000]/15 shadow-md'
+                : 'border-gray-200 hover:border-[#EE3E42]'
+            }`}
           >
-            <div
-              className={`h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 flex items-center justify-center bg-[#FDF2F4] transition-all ${
-                activeCategory === 'all' ? 'border-[#D11243] ring-2 ring-[#D11243]/20' : 'border-gray-200'
-              }`}
-            >
-              <img
-                src="/images/hero-chicken.jpg"
-                alt="All cuts"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <span
-              className={`mt-2 text-[11px] sm:text-[12px] font-bold whitespace-nowrap ${
-                activeCategory === 'all' ? 'text-[#D11243]' : 'text-gray-600 group-hover:text-[#D11243]'
-              }`}
-            >
-              All Cuts
+            <img
+              src="/images/hero-chicken.jpg"
+              alt="All Items"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+            <span className="absolute inset-x-2 bottom-2 text-left text-[12px] font-extrabold text-white leading-tight">
+              All Items
             </span>
           </button>
 
@@ -130,24 +127,19 @@ export function ShopPage() {
                 key={cat._id}
                 type="button"
                 onClick={() => handleCategoryChange(cat.slug)}
-                className="flex flex-col items-center shrink-0 cursor-pointer group"
+                className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] border-2 transition-all cursor-pointer ${
+                  active
+                    ? 'border-[#DC0000] ring-3 ring-[#DC0000]/15 shadow-md'
+                    : 'border-gray-200 hover:border-[#EE3E42]'
+                }`}
               >
-                <div
-                  className={`h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border-2 transition-all ${
-                    active ? 'border-[#D11243] ring-2 ring-[#D11243]/20' : 'border-gray-200'
-                  }`}
-                >
-                  <img
-                    src={resolveImageUrl(cat.image)}
-                    alt={cat.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <span
-                  className={`mt-2 text-[11px] sm:text-[12px] font-bold whitespace-nowrap ${
-                    active ? 'text-[#D11243]' : 'text-gray-600 group-hover:text-[#D11243]'
-                  }`}
-                >
+                <img
+                  src={resolveImageUrl(cat.image)}
+                  alt={cat.name}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <span className="absolute inset-x-2 bottom-2 text-left text-[12px] font-extrabold text-white leading-tight line-clamp-2">
                   {cat.name}
                 </span>
               </button>
@@ -158,32 +150,28 @@ export function ShopPage() {
         {/* Filter & Sort Toolbar */}
         <div className="mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search curry cut, boneless, lollipop, keema..."
-              className="editorial-input pl-10 !py-2.5 text-[13px]"
+              placeholder="Search Cockerel, Broiler, Boneless, Wings, Lollipop..."
+              className="w-full rounded-full border border-gray-200 bg-[#f9fafb] pl-10 pr-4 py-2.5 text-[13px] outline-none focus:bg-white focus:border-[#EE3E42]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[12px] font-semibold text-gray-500">
-              {products.length} item{products.length !== 1 ? 's' : ''} available
-            </span>
-
             <label className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-gray-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyAvailable}
                 onChange={(e) => setOnlyAvailable(e.target.checked)}
-                className="accent-[#D11243] h-3.5 w-3.5"
+                className="accent-[#DC0000] h-3.5 w-3.5"
               />
               In Stock Only
             </label>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 py-1.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5">
               <SlidersHorizontal className="h-3.5 w-3.5 text-gray-500" />
               <select
                 value={sort}
@@ -200,24 +188,24 @@ export function ShopPage() {
           </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid (3 columns on desktop, 1 on mobile like ABIS Pro) */}
         {error ? (
           <ErrorBanner message={error} onRetry={loadProducts} className="mb-8" />
         ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="h-80 rounded-[12px] bg-[#f7f7f7] animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-80 rounded-[18px] bg-[#FFF0EA] animate-pulse" />
             ))}
           </div>
         ) : products.length === 0 ? (
-          <div className="rounded-[12px] border border-gray-200 bg-[#f7f7f7] p-14 text-center">
-            <h3 className="text-[20px] font-bold text-[#1f2937]">No matching cuts found</h3>
-            <p className="text-[13px] text-gray-500 mt-1.5">
-              Try clearing your search or switching to another chicken category.
+          <div className="rounded-[18px] border border-[#f5d8cc] bg-[#FFF0EA] p-14 text-center">
+            <h3 className="text-[20px] font-bold text-[#1f2937]">No matching items found</h3>
+            <p className="text-[13px] text-gray-600 mt-1.5">
+              Try clearing your search or selecting another category.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 pb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-10">
             {products.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}

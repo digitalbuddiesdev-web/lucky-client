@@ -22,35 +22,42 @@ const TESTIMONIALS = [
   {
     name: 'Priya Deshmukh',
     city: 'Nagpur',
-    quote: 'The curry cut pieces are super clean, fresh, and never smelly. Weight matches exactly what I pay for!',
+    quote: 'Ordered Cockerel with Bhuna Hua Chicken option — super fresh and cleaned just like home.',
+    tilt: '-rotate-1',
   },
   {
     name: 'Rohan Kulkarni',
     city: 'Nagpur',
-    quote: 'Ordered boneless breast and drumsticks for Sunday BBQ — delivered chilled right to my doorstep.',
+    quote: 'Wings, Lollipop, and Boneless arrived chilled and on time. Simple ordering, exact weight!',
+    tilt: 'rotate-1',
   },
   {
     name: 'Sneha Joshi',
-    city: 'Pune',
-    quote: 'Love the live weight calculator! I can pick 750g or 1.25 KG and see the exact price instantly.',
+    city: 'Raipur',
+    quote: 'Love that I can choose Chamdi nikal ke or Bhuna Hua Chicken for every single order.',
+    tilt: '-rotate-1',
   },
   {
     name: 'Amit Verma',
     city: 'Nagpur',
-    quote: 'Best desi country chicken online. Transparent pricing and smooth tracking from kitchen to door.',
+    quote: 'Best fresh Hyderabadi and Broiler chicken in town. Clean cuts and fast delivery.',
+    tilt: 'rotate-1',
   },
 ];
 
 const EXAMPLE_WEIGHTS = [250, 500, 750, 1000, 1500, 2000];
+const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent'];
 
 export function HomePage() {
   const { settings } = useStore();
   const [categories, setCategories] = useState([]);
-  const [featured, setFeatured] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [calcWeight, setCalcWeight] = useState(500);
+  const [showAllProPicks, setShowAllProPicks] = useState(false);
+  const [showAllLiveBirds, setShowAllLiveBirds] = useState(false);
+  const [showAllDressed, setShowAllDressed] = useState(false);
   const examplePricePerKg = 240;
 
   const loadHomeData = async () => {
@@ -61,10 +68,8 @@ export function HomePage() {
         apiRequest('/api/categories'),
         apiRequest('/api/products?available=true'),
       ]);
-      const prods = prodRes.products || [];
       setCategories(catRes.categories || []);
-      setAllProducts(prods);
-      setFeatured(prods.filter((p) => p.isFeatured).slice(0, 8));
+      setAllProducts(prodRes.products || []);
     } catch (err) {
       setError(err.message || 'Unable to load fresh chicken catalog.');
     } finally {
@@ -76,80 +81,78 @@ export function HomePage() {
     loadHomeData();
   }, []);
 
-  const budgetCuts = allProducts.filter((p) => p.pricePerKg <= 300).slice(0, 4);
+  const proPicks = allProducts.filter((p) => p.isFeatured);
+  const proPicksSource = proPicks.length > 0 ? proPicks : allProducts;
+  const liveBirdProducts = allProducts.filter((p) =>
+    LIVE_BIRD_SLUGS.includes(p.category?.slug)
+  );
+  const dressedMeatProducts = allProducts.filter(
+    (p) => p.category?.slug === 'dressed-meat'
+  );
 
   return (
     <div className="bg-white min-h-screen">
-      {/* ─── HERO BANNER (Licious Crisp Split Banner) ─────────────────────── */}
-      <section className="bg-gradient-to-r from-[#FDF2F4] via-[#fff7f8] to-[#ffffff] border-b border-[#f5dfe4]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-4 animate-fade-in-up">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#f3c4cf] px-3 py-1 text-[11px] font-bold text-[#D11243]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#1d9b5e]" />
-                Fresh · Antibiotic-Residue Free · {settings.estimatedDeliveryTime}
-              </span>
+      {/* ─── HERO BANNER (Big Image, Minimal Text — ABIS Pro Style) ───────── */}
+      <section className="bg-peach-dots border-b border-[#f5d8cc] py-5 sm:py-8">
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+          <div className="overflow-hidden rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_12px_36px_rgba(220,0,0,0.08)]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-5 p-6 sm:p-9 lg:p-10 flex flex-col justify-center space-y-4 animate-fade-in-up">
+                <span className="w-fit inline-flex items-center gap-1.5 rounded-full bg-[#FFF0EA] border border-[#f5cfc0] px-3 py-1 text-[11px] font-bold text-[#DC0000]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1E8E3E]" />
+                  Fresh Daily · {settings.estimatedDeliveryTime}
+                </span>
 
-              <h1 className="font-display-hero text-[34px] sm:text-[46px] lg:text-[52px] font-extrabold leading-[1.06] text-[#1f2937]">
-                Fresh Chicken, Delivered{' '}
-                <span className="text-[#D11243]">to Your Doorstep</span>
-              </h1>
+                <h1 className="font-display-hero text-[34px] sm:text-[44px] font-extrabold leading-[1.06] text-[#1f2937]">
+                  Fresh Chicken, <span className="text-[#DC0000]">Cut Your Way</span>
+                </h1>
 
-              <p className="text-[14px] sm:text-[15px] leading-relaxed text-gray-600 max-w-lg">
-                Choose your favourite cuts, pick your exact weight from 250g to 3 KG (or custom
-                weight), check transparent per-KG pricing, and get chilled fresh chicken delivered
-                straight to your kitchen.
-              </p>
+                <p className="text-[14px] font-semibold text-gray-600">
+                  Chamdi nikal ke · Bhuna Hua Chicken
+                </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <Button to="/shop" size="lg" className="w-full sm:w-auto">
-                  Shop Fresh Chicken
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button to="/track-order" variant="secondary" size="lg" className="w-full sm:w-auto">
-                  Track Your Order
-                </Button>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <Button to="/shop" size="lg">
+                    Order Now
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button to="/track-order" variant="secondary" size="lg">
+                    Track Order
+                  </Button>
+                </div>
+
+                <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-2 text-[11.5px] font-bold text-gray-600">
+                  <span className="inline-flex items-center gap-1">
+                    <ThermometerSnowflake className="h-3.5 w-3.5 text-[#DC0000]" />
+                    Never Frozen
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Scale className="h-3.5 w-3.5 text-[#DC0000]" />
+                    Exact Weight
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#1E8E3E]" />
+                    100% Fresh
+                  </span>
+                </div>
               </div>
 
-              {/* Compact Trust Strip */}
-              <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-[12px] font-semibold text-gray-700">
-                <span className="inline-flex items-center gap-1.5">
-                  <ThermometerSnowflake className="h-4 w-4 text-[#D11243]" />
-                  0°–4°C Chilled
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Scale className="h-4 w-4 text-[#D11243]" />
-                  Net Weight Pricing
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[#1d9b5e]" />
-                  Hygienically Packed
-                </span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 animate-fade-in-up" style={{ animationDelay: '90ms' }}>
-              <div className="relative overflow-hidden rounded-[16px] shadow-[0_14px_38px_rgba(0,0,0,0.12)] border border-white bg-white">
+              <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[340px] lg:min-h-[410px]">
                 <img
                   src="/images/hero-chicken.jpg"
-                  alt="Fresh whole chicken and herb-garnished cuts"
+                  alt="Fresh chicken cuts"
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full aspect-[4/3] object-cover"
+                  className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-3 left-3 right-3 sm:right-auto rounded-[10px] bg-white/95 backdrop-blur-xs px-4 py-2.5 shadow-md flex items-center gap-3">
-                  <span className="h-9 w-9 rounded-full bg-[#FDF2F4] flex items-center justify-center text-[#D11243]">
-                    <Truck className="h-5 w-5" />
+                <div className="absolute bottom-4 left-4 rounded-full bg-white/95 backdrop-blur-xs px-4 py-2 shadow-md flex items-center gap-2.5">
+                  <span className="h-7 w-7 rounded-full bg-[#FFF0EA] flex items-center justify-center text-[#DC0000]">
+                    <Truck className="h-4 w-4" />
                   </span>
-                  <div className="leading-tight">
-                    <p className="text-[12px] font-extrabold text-[#1f2937]">
-                      Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
-                    </p>
-                    <p className="text-[11px] text-gray-500">
-                      Never frozen · Cut fresh on order
-                    </p>
-                  </div>
+                  <span className="text-[12px] font-extrabold text-[#1f2937]">
+                    Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -157,129 +160,236 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ─── SHOP BY CATEGORIES (Licious Circular Thumbnails) ─────────────── */}
+      {/* ─── SHOP BY CATEGORY (Big Visual Photo Cards, Minimal Text) ──────── */}
       <Reveal>
         <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
+          <div className="flex items-end justify-between gap-4 mb-7">
+            <div>
+              <h2 className="text-[24px] sm:text-[30px] font-extrabold text-[#1f2937] leading-tight">
+                Shop by Category
+              </h2>
+              <p className="text-[13px] text-gray-500 mt-1">
+                Pick a category to explore fresh cuts
+              </p>
+            </div>
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1 rounded-full bg-[#FFF0EA] px-4 py-2 text-[12px] font-extrabold text-[#DC0000] hover:bg-[#EE3E42] hover:text-white transition-colors whitespace-nowrap"
+            >
+              All Items
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {categories.map((cat) => {
+              const isLiveBird = LIVE_BIRD_SLUGS.includes(cat.slug);
+              return (
+                <Link
+                  key={cat._id}
+                  to={`/shop?category=${cat.slug}`}
+                  className="group relative overflow-hidden rounded-[22px] bg-[#FFF0EA] border border-[#f5d8cc] shadow-[0_6px_22px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_32px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
+                >
+                  <div className="aspect-[4/3] sm:aspect-square w-full overflow-hidden">
+                    <img
+                      src={resolveImageUrl(cat.image)}
+                      alt={cat.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  </div>
+
+                  {/* Subtle bottom gradient for crisp white title */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+
+                  {/* Clean Top-Left Category Type Pill */}
+                  <span
+                    className={`absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs ${
+                      isLiveBird
+                        ? 'bg-[#DC0000] text-white'
+                        : 'bg-white/95 text-[#1E8E3E]'
+                    }`}
+                  >
+                    {isLiveBird ? 'Live Bird' : 'Dressed Meat'}
+                  </span>
+
+                  {/* Bottom Title Only — Clean, Big, Zero Clutter */}
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex items-end justify-between gap-2">
+                    <h3 className="text-[17px] sm:text-[20px] font-extrabold text-white leading-tight drop-shadow-xs">
+                      {cat.name}
+                    </h3>
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 text-[#DC0000] group-hover:bg-[#EE3E42] group-hover:text-white transition-colors shadow-xs">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </Reveal>
+
+      {/* ─── PRO PICKS FOR YOU (ABIS Pro Featured Section) ────────────────── */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-10">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
-              Shop by categories
+              Pro Picks For You
             </h2>
             <p className="text-[13px] text-gray-500 mt-0.5">
-              Freshest chicken cuts and much more!
+              Tap ADD to pick Chamdi nikal ke or Bhuna Hua Chicken
             </p>
           </div>
           <Link
             to="/shop"
-            className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
+            className="text-[13px] font-bold text-[#DC0000] hover:underline whitespace-nowrap"
           >
             View All →
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8">
-          {categories.map((cat) => (
-            <Link
-              key={cat._id}
-              to={`/shop?category=${cat.slug}`}
-              className="group flex flex-col items-center text-center"
-            >
-              <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-2 border-[#f5dfe4] group-hover:border-[#D11243] shadow-sm transition-all duration-200 bg-[#f7f7f7]">
-                <img
-                  src={resolveImageUrl(cat.image)}
-                  alt={cat.name}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-108"
-                />
-              </div>
-              <h3 className="mt-3 text-[14px] sm:text-[15px] font-bold text-[#1f2937] group-hover:text-[#D11243] transition-colors">
-                {cat.name}
-              </h3>
-              <span className="text-[11px] text-gray-500 mt-0.5">
-                {cat.productCount || 0} cuts
-              </span>
-            </Link>
-          ))}
-        </div>
-        </section>
-      </Reveal>
-
-      {/* ─── BESTSELLERS (Our Current Hits) ───────────────────────────────── */}
-      <section className="bg-[#f7f7f7] py-10 sm:py-12 border-y border-gray-100">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <div>
-              <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
-                Bestsellers
-              </h2>
-              <p className="text-[13px] text-gray-500 mt-0.5">
-                Most popular cuts near you — pick your weight &amp; add instantly!
-              </p>
-            </div>
-            <Link
-              to="/shop"
-              className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
-            >
-              Explore All →
-            </Link>
+        {error ? (
+          <ErrorBanner message={error} onRetry={loadHomeData} />
+        ) : loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-80 rounded-[18px] bg-[#FFF0EA] animate-pulse" />
+            ))}
           </div>
-
-          {error ? (
-            <ErrorBanner message={error} onRetry={loadHomeData} />
-          ) : loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="h-80 rounded-[12px] bg-white animate-pulse border border-gray-200" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {featured.slice(0, 8).map((product) => (
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {(showAllProPicks ? proPicksSource : proPicksSource.slice(0, 3)).map((product) => (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
-          )}
-        </div>
+            {proPicksSource.length > 3 && (
+              <div className="mt-7 text-center">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setShowAllProPicks((v) => !v)}
+                >
+                  {showAllProPicks
+                    ? 'Show Less'
+                    : `View More (${proPicksSource.length - 3} more)`}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
       </section>
 
-      {/* ─── CRAVINGS ON A BUDGET + DYNAMIC WEIGHT CALCULATOR ─────────────── */}
-      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12 space-y-12">
-        {budgetCuts.length > 0 && (
-          <div>
+
+      {/* ─── LIVE BIRD SECTION (Full-Bleed Soft Peach Band) ───────────────── */}
+      {liveBirdProducts.length > 0 && (
+        <section className="bg-[#FFF0EA] border-y border-[#f5d8cc] py-10 mt-8">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
             <div className="flex items-end justify-between gap-4 mb-6">
               <div>
+                <span className="inline-block rounded-full bg-[#DC0000] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white mb-1.5">
+                  Live Bird
+                </span>
                 <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
-                  Everyday Value Cuts
+                  Fresh Live Birds
                 </h2>
-                <p className="text-[13px] text-gray-500 mt-0.5">
-                  Fresh daily staples under ₹300 / KG
+                <p className="text-[13px] text-gray-600 mt-0.5">
+                  Cockerel · Hyderabadi · Layer · Broiler · Parent
                 </p>
               </div>
               <Link
-                to="/shop"
-                className="text-[13px] font-bold text-[#D11243] hover:underline whitespace-nowrap"
+                to="/shop?category=cockerel"
+                className="text-[13px] font-bold text-[#DC0000] hover:underline whitespace-nowrap"
               >
-                View All →
+                Explore Live Bird →
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {budgetCuts.map((p) => (
-                <ProductCard key={p._id} product={p} />
-              ))}
-            </div>
-          </div>
-        )}
 
-        {/* Transparent Dynamic Pricing Calculator + PIN Checker */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {(showAllLiveBirds ? liveBirdProducts : liveBirdProducts.slice(0, 3)).map(
+                (product) => (
+                  <ProductCard key={product._id} product={product} />
+                )
+              )}
+            </div>
+            {liveBirdProducts.length > 3 && (
+              <div className="mt-7 text-center">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setShowAllLiveBirds((v) => !v)}
+                >
+                  {showAllLiveBirds
+                    ? 'Show Less'
+                    : `View More (${liveBirdProducts.length - 3} more)`}
+                </Button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* ─── DRESSED MEAT COUNTER ─────────────────────────────────────────── */}
+      {dressedMeatProducts.length > 0 && (
+        <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10">
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <div>
+              <span className="inline-block rounded-full bg-[#dcf5e8] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1E8E3E] mb-1.5">
+                Dressed Meat
+              </span>
+              <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
+                Dressed Meat &amp; Cuts
+              </h2>
+              <p className="text-[13px] text-gray-500 mt-0.5">
+                Broiler Dressed · Boneless · Leg · Wings · Lollipop · Layer Chicken Dressed
+              </p>
+            </div>
+            <Link
+              to="/shop?category=dressed-meat"
+              className="text-[13px] font-bold text-[#DC0000] hover:underline whitespace-nowrap"
+            >
+              View All →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {(showAllDressed ? dressedMeatProducts : dressedMeatProducts.slice(0, 3)).map(
+              (product) => (
+                <ProductCard key={product._id} product={product} />
+              )
+            )}
+          </div>
+          {dressedMeatProducts.length > 3 && (
+            <div className="mt-7 text-center">
+              <Button
+                type="button"
+                variant="secondary"
+                size="md"
+                onClick={() => setShowAllDressed((v) => !v)}
+              >
+                {showAllDressed
+                  ? 'Show Less'
+                  : `View More (${dressedMeatProducts.length - 3} more)`}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ─── WEIGHT CALCULATOR + DELIVERY PIN CHECKER ─────────────────────── */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-7 rounded-[14px] border border-gray-200 bg-white p-6 shadow-sm">
+          <div className="lg:col-span-7 rounded-[20px] border border-gray-200 bg-white p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gray-100">
               <div>
-                <p className="eyebrow-label text-[#D11243]">Transparent Pricing</p>
+                <p className="eyebrow-label text-[#DC0000]">Transparent Pricing</p>
                 <h3 className="text-[20px] font-extrabold text-[#1f2937] mt-0.5">
                   Live Weight Price Calculator
                 </h3>
               </div>
-              <span className="rounded-full bg-[#FDF2F4] px-3 py-1 text-[12px] font-bold text-[#D11243]">
+              <span className="rounded-full bg-[#FFF0EA] px-3 py-1 text-[12px] font-bold text-[#DC0000]">
                 Example: {formatINR(examplePricePerKg)} / KG
               </span>
             </div>
@@ -290,10 +400,10 @@ export function HomePage() {
                   key={g}
                   type="button"
                   onClick={() => setCalcWeight(g)}
-                  className={`rounded-[8px] px-3.5 py-2 text-[12px] font-semibold border transition-colors cursor-pointer ${
+                  className={`rounded-full px-4 py-1.5 text-[12px] font-bold border transition-colors cursor-pointer ${
                     calcWeight === g
-                      ? 'bg-[#D11243] border-[#D11243] text-white'
-                      : 'bg-white border-gray-200 text-gray-700 hover:border-[#D11243]'
+                      ? 'bg-[#EE3E42] border-[#EE3E42] text-white'
+                      : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
                   }`}
                 >
                   {g >= 1000 ? `${g / 1000} KG` : `${g} g`}
@@ -301,16 +411,16 @@ export function HomePage() {
               ))}
             </div>
 
-            <div className="mt-5 flex items-center justify-between rounded-[10px] bg-[#FDF2F4] border border-[#f5dfe4] px-4 py-4">
+            <div className="mt-5 flex items-center justify-between rounded-[16px] bg-[#FFF0EA] border border-[#f5d8cc] px-5 py-4">
               <div>
-                <span className="block text-[11px] font-semibold text-gray-600">
+                <span className="block text-[12px] font-bold text-gray-700">
                   {calcWeight / 1000} KG × {formatINR(examplePricePerKg)}/KG
                 </span>
-                <span className="block text-[11px] text-[#1d9b5e] font-semibold mt-0.5">
-                  Server-verified net weight price
+                <span className="block text-[11px] text-[#1E8E3E] font-semibold mt-0.5">
+                  Pay only for exact weight ordered
                 </span>
               </div>
-              <span className="text-[32px] font-extrabold text-[#D11243] leading-none">
+              <span className="text-[32px] font-extrabold text-[#DC0000] leading-none">
                 {formatINR(calculatePrice(examplePricePerKg, calcWeight))}
               </span>
             </div>
@@ -322,75 +432,69 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ─── WHAT OUR CUSTOMERS SAY (Licious Blush Pink Band) ─────────────── */}
-      <Reveal>
-        <section className="bg-[#FDF2F4] py-12 border-t border-[#f8dce2]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-          <div className="mb-7">
-            <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
-              What our customers say
-            </h2>
-            <p className="text-[13px] text-gray-600 mt-0.5">
-              Hear it directly from families cooking with Lucky Chicken
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {TESTIMONIALS.map((t) => (
-              <div
-                key={t.name}
-                className="rounded-[12px] bg-white p-5 border border-[#f5dfe4] shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex gap-0.5 text-[#D11243] mb-3">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-[#D11243]" />
-                    ))}
-                  </div>
-                  <p className="text-[13px] leading-relaxed text-gray-700">&ldquo;{t.quote}&rdquo;</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-gray-100">
-                  <p className="text-[13px] font-bold text-[#1f2937]">{t.name}</p>
-                  <p className="text-[11px] text-gray-500">{t.city}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-        </section>
-      </Reveal>
 
-      {/* ─── PRE-FOOTER TRUST PROMISE BAND (Licious Signature) ────────────── */}
-      <section className="bg-[#fff7f8] py-12 border-t border-[#f5dfe4]">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
-            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
-              We will sell only the chicken we would eat ourselves.
-            </h3>
-            <p className="text-[13px] text-gray-600 leading-relaxed">
-              Every bird is selected for tenderness, cleaned thoroughly, and free from added
-              hormones or antibiotic residue.
+            {/* ─── CRIMSON GRADIENT MID-BANNER (Bulk Party & Hotel Orders) ──────── */}
+      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-4">
+        <div className="rounded-[24px] sm:rounded-full bg-gradient-to-r from-[#DC0000] via-[#EE3E42] to-[#DC0000] px-6 sm:px-10 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-white shadow-md">
+          <div className="text-center sm:text-left">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-white/85">
+              Party · Hotel · Restaurant · Catering
             </p>
-          </div>
-          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
-            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
-              If it&rsquo;s not fresh, we won&rsquo;t sell it.
+            <h3 className="text-[18px] sm:text-[22px] font-extrabold leading-tight mt-0.5">
+              Need Bulk Chicken? Book Wholesale Supply Today
             </h3>
-            <p className="text-[13px] text-gray-600 leading-relaxed">
-              Maintained in a strict <strong>0°–4°C cold chain</strong> from cut to doorstep so
-              your chicken stays naturally juicy — never frozen.
-            </p>
           </div>
-          <div className="space-y-2 border-t-2 border-[#D11243] pt-4">
-            <h3 className="text-[16px] font-extrabold text-[#1f2937]">
-              We charge only for what you cook.
-            </h3>
-            <p className="text-[13px] text-gray-600 leading-relaxed">
-              Transparent per-KG rates based on prepped net weight — trimmed, cleaned, and weighed
-              accurately before dispatch.
-            </p>
-          </div>
+          <Button to="/bulk-order" variant="white" size="md" className="shrink-0">
+            Bulk Order Inquiry
+            <ArrowRight className="h-4 w-4" />
+          </Button>
         </div>
       </section>
+
+
+
+      {/* ─── STORIES FROM OUR HAPPY HOME (ABIS Pro Cream Grid Polaroids) ──── */}
+      <Reveal>
+        <section className="bg-cream-grid py-14 border-t border-[#f0e5dc]">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+            <div className="text-center mb-9">
+              <p className="font-script text-[28px] text-[#DC0000] leading-none">
+                Stories from our happy home
+              </p>
+              <h2 className="text-[24px] sm:text-[28px] font-extrabold text-[#1f2937] mt-1">
+                Loved by Families Every Day
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {TESTIMONIALS.map((t) => (
+                <div
+                  key={t.name}
+                  className={`relative rounded-[18px] bg-white p-5 pt-7 border border-[#efe5dd] shadow-[0_6px_20px_rgba(0,0,0,0.06)] flex flex-col justify-between transition-transform duration-200 hover:rotate-0 ${t.tilt}`}
+                >
+                  {/* Orange Pushpin */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 h-5 w-5 rounded-full bg-[#EE3E42] border-2 border-white shadow-sm"
+                  />
+                  <div>
+                    <div className="flex gap-0.5 text-[#DC0000] mb-3">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <Star key={i} className="h-3.5 w-3.5 fill-[#DC0000]" />
+                      ))}
+                    </div>
+                    <p className="text-[13px] leading-relaxed text-gray-700">&ldquo;{t.quote}&rdquo;</p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-gray-100">
+                    <p className="text-[13px] font-extrabold text-[#1f2937]">{t.name}</p>
+                    <p className="text-[11px] font-semibold text-gray-500">{t.city}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </Reveal>
     </div>
   );
 }

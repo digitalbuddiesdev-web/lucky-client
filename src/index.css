@@ -1,27 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Licious-Inspired Brand Palette */
-  --color-crimson: #d11243;
-  --color-crimson-dark: #a80d35;
-  --color-blush: #fdf2f4;
-  --color-blush-soft: #fff7f8;
-  --color-emerald: #1d9b5e;
-  --color-charcoal: #4a4a4a;
+  /* ABIS Pro-Inspired Warm Fresh-Meat Brand Palette */
+  --color-crimson: #dc0000;
+  --color-crimson-dark: #b80000;
+  --color-coral: #ee3e42;
+  --color-coral-dark: #d92c30;
+  --color-peach: #fff0ea;
+  --color-peach-soft: #fdeee8;
+  --color-cream-grid: #fdfbf7;
+  --color-blush: #fff0ea;
+  --color-blush-soft: #fff7f4;
+  --color-emerald: #1e8e3e;
+  --color-charcoal: #374151;
   --color-ink: #1f2937;
   --color-muted: #6b7280;
-  --color-surface-gray: #f7f7f7;
+  --color-surface-gray: #f5f5f7;
 
   /* Compatibility mappings so existing Admin / Auth / Utility classes remain cohesive */
-  --color-deep-indigo: #d11243;
-  --color-honey-gold: #fdf2f4;
-  --color-burnt-orange: #d11243;
+  --color-deep-indigo: #dc0000;
+  --color-honey-gold: #fff0ea;
+  --color-burnt-orange: #ee3e42;
   --color-sky-blue: #eaf4fc;
-  --color-warm-sand: #f3e5e8;
+  --color-warm-sand: #f7dfd5;
   --color-mint-sage: #dcf5e8;
   --color-ink-black: #1f2937;
   --color-pure-white: #ffffff;
-  --color-cream-paper: #ffffff;
+  --color-cream-paper: #fdfbf7;
   --color-soft-shadow: #e5e7eb;
 
   /* Typography */
@@ -33,10 +38,11 @@
 }
 
 :root {
-  --color-crimson: #d11243;
-  --color-blush: #fdf2f4;
-  --color-emerald: #1d9b5e;
-  --color-charcoal: #4a4a4a;
+  --color-crimson: #dc0000;
+  --color-coral: #ee3e42;
+  --color-peach: #fff0ea;
+  --color-emerald: #1e8e3e;
+  --color-charcoal: #374151;
   --color-ink: #1f2937;
 }
 
@@ -46,13 +52,13 @@
     background-color: #ffffff;
     color: #1f2937;
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     background-color: #ffffff;
     color: #1f2937;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -61,7 +67,7 @@
   }
 }
 
-/* Clean Licious-Style Component Utilities */
+/* ABIS Pro-Style Component Utilities */
 @layer components {
   .font-display {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -95,33 +101,47 @@
     text-transform: uppercase;
   }
 
+  .bg-cream-grid {
+    background-color: #fdfbf7;
+    background-image:
+      linear-gradient(to right, rgba(220, 0, 0, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(220, 0, 0, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .bg-peach-dots {
+    background-color: #fff0ea;
+    background-image: radial-gradient(rgba(238, 62, 66, 0.08) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
+  }
+
   .editorial-card {
     background-color: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #eceef1;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    border-radius: 18px;
+    border: 1px solid #f0e6e1;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
     transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
   }
 
   .editorial-card:hover {
     transform: translateY(-2px);
-    border-color: #f3c4cf;
-    box-shadow: 0 10px 26px rgba(209, 18, 67, 0.08);
+    border-color: #f5bfb2;
+    box-shadow: 0 12px 28px rgba(220, 0, 0, 0.08);
   }
 
   .editorial-card-orange {
     background-color: #ffffff;
-    border-radius: 12px;
-    border: 1px solid #eceef1;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    border-radius: 18px;
+    border: 1px solid #f0e6e1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
   }
 
   .editorial-input {
     width: 100%;
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
-    background-color: #f9fafb;
-    padding: 0.68rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    padding: 0.68rem 1rem;
     font-size: 0.9rem;
     color: #1f2937;
     outline: none;
@@ -130,13 +150,12 @@
 
   .editorial-input:focus {
     background-color: #ffffff;
-    border-color: #d11243;
-    box-shadow: 0 0 0 3px rgba(209, 18, 67, 0.12);
+    border-color: #ee3e42;
+    box-shadow: 0 0 0 3px rgba(238, 62, 66, 0.14);
   }
 
   .paper-grain {
-    background-color: #ffffff;
-    background-image: none;
+    background-color: #fdfbf7;
   }
 }
 
@@ -230,12 +249,12 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f7f7f7;
+  background: #f5f5f7;
 }
 ::-webkit-scrollbar-thumb {
   background: #d1d5db;
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d11243;
+  background: #ee3e42;
 }
