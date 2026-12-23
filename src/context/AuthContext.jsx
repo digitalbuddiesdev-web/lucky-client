@@ -4,9 +4,12 @@ import { apiRequest } from '../lib/api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  // Separate Customer & Admin sessions
+  // Three independent portal sessions: Customer, Chicken Corner, Super Admin
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const [corner, setCorner] = useState(null);
+  const [cornerLoading, setCornerLoading] = useState(true);
 
   const [admin, setAdmin] = useState(null);
   const [adminLoading, setAdminLoading] = useState(true);
@@ -20,7 +23,7 @@ export function AuthProvider({ children }) {
     }
     try {
       const data = await apiRequest('/api/auth/me');
-      if (data.user?.role === 'admin') {
+      if (data.user?.role === 'admin' || data.user?.role === 'corner') {
         localStorage.removeItem('lc_token');
         setUser(null);
       } else {
@@ -31,6 +34,24 @@ export function AuthProvider({ children }) {
       setUser(null);
     } finally {
       setLoading(false);
+    }
+  }, []);
+
+  const loadCorner = useCallback(async () => {
+    const token = localStorage.getItem('lc_corner_token');
+    if (!token) {
+      setCorner(null);
+      setCornerLoading(false);
+      return;
+    }
+    try {
+      const data = await apiRequest('/api/auth/corner/me');
+      setCorner(data.corner);
+    } catch {
+      localStorage.removeItem('lc_corner_token');
+      setCorner(null);
+    } finally {
+      setCornerLoading(false);
     }
   }, []);
 
@@ -54,8 +75,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     loadUser();
+    loadCorner();
     loadAdmin();
-  }, [loadUser, loadAdmin]);
+  }, [loadUser, loadCorner, loadAdmin]);
 
   // Customer Auth
   const login = async (email, password) => {
@@ -83,7 +105,23 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  // Admin Auth (completely separate token & session)
+  // Chicken Corner Auth
+  const cornerLogin = async (email, password) => {
+    const data = await apiRequest('/api/auth/corner/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+    localStorage.setItem('lc_corner_token', data.token);
+    setCorner(data.corner);
+    return data.corner;
+  };
+
+  const cornerLogout = () => {
+    localStorage.removeItem('lc_corner_token');
+    setCorner(null);
+  };
+
+  // Super Admin Auth
   const adminLogin = async (email, password) => {
     const data = await apiRequest('/api/auth/admin/login', {
       method: 'POST',
@@ -113,6 +151,11 @@ export function AuthProvider({ children }) {
         logout,
         setUser,
         refreshUser,
+        corner,
+        cornerLoading,
+        isCorner: Boolean(corner && ['corner', 'admin'].includes(corner.role)),
+        cornerLogin,
+        cornerLogout,
         admin,
         adminLoading,
         isAdmin: Boolean(admin && admin.role === 'admin'),

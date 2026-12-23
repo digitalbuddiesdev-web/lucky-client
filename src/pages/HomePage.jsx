@@ -57,7 +57,6 @@ export function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [calcWeight, setCalcWeight] = useState(500);
-  const [showAllProPicks, setShowAllProPicks] = useState(false);
   const [showAllLiveBirds, setShowAllLiveBirds] = useState(false);
   const [showAllDressed, setShowAllDressed] = useState(false);
   const examplePricePerKg = 240;
@@ -83,8 +82,6 @@ export function HomePage() {
     loadHomeData();
   }, []);
 
-  const proPicks = allProducts.filter((p) => p.isFeatured);
-  const proPicksSource = proPicks.length > 0 ? proPicks : allProducts;
   const liveBirdProducts = allProducts.filter((p) =>
     LIVE_BIRD_SLUGS.includes(p.category?.slug)
   );
@@ -110,7 +107,7 @@ export function HomePage() {
                 </h1>
 
                 <p className="text-[14px] font-semibold text-gray-600">
-                  Chamdi nikal ke · Bhuna Hua Chicken
+                  Chamdi nikal ke ( Without Skin) · bhunj ke chicken ( Roasted Chicken)
                 </p>
 
                 <div className="flex flex-wrap gap-3 pt-1">
@@ -144,7 +141,6 @@ export function HomePage() {
                   src="/images/hero-chicken.jpg"
                   alt="Fresh chicken cuts"
                   loading="eager"
-                  fetchPriority="high"
                   decoding="async"
                   className="w-full h-full object-cover"
                 />
@@ -162,7 +158,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ─── SHOP BY CATEGORY (Big Visual Photo Cards, Minimal Text) ──────── */}
+      {/* ─── SHOP BY CATEGORY (2 Main Categories: Dressed Chicken & Live Bird) */}
       <Reveal>
         <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
           <div className="flex items-end justify-between gap-4 mb-7">
@@ -171,7 +167,7 @@ export function HomePage() {
                 Shop by Category
               </h2>
               <p className="text-[13px] text-gray-500 mt-1">
-                Pick a category to explore fresh cuts
+                Choose Dressed Chicken or Fresh Live Bird (800 g – 2 KG)
               </p>
             </div>
             <Link
@@ -183,111 +179,80 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            {categories.map((cat) => {
-              const isLiveBird = LIVE_BIRD_SLUGS.includes(cat.slug);
-              const media = resolveCategoryOrProductMedia({
-                slug: cat.slug,
-                name: cat.name,
-                fallbackImage: cat.image,
-              });
-              return (
-                <Link
-                  key={cat._id}
-                  to={`/shop?category=${cat.slug}`}
-                  className="group relative overflow-hidden rounded-[22px] bg-white border border-[#f5d8cc] shadow-[0_6px_22px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_32px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
-                >
-                  <div className="aspect-[4/3] sm:aspect-square w-full overflow-hidden">
-                    <HoverVideoMedia
-                      image={media.image}
-                      video={media.video}
-                      alt={cat.name}
-                      isStudio={media.isStudio}
-                      badgePosition="top-right"
-                    />
-                  </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            {/* 1. Dressed Chicken */}
+            <Link
+              to="/shop?type=dressed"
+              className="group relative overflow-hidden rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_8px_28px_rgba(0,0,0,0.07)] hover:shadow-[0_16px_38px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src="/images/cat-special.jpg"
+                  alt="Dressed Chicken"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
+                />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+              <span className="absolute top-4 left-4 z-10 rounded-full bg-white/95 px-3 py-1 text-[11px] font-extrabold text-[#1E8E3E] shadow-xs">
+                Cleaned &amp; Ready to Cook
+              </span>
+              <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex items-end justify-between gap-4">
+                <div>
+                  <h3 className="text-[24px] sm:text-[28px] font-extrabold text-white leading-tight">
+                    Dressed Chicken
+                  </h3>
+                  <p className="text-[12.5px] sm:text-[13.5px] text-white/85 mt-1">
+                    Broiler Dressed · Boneless · Leg · Wings · Lollipop · Layer Dressed
+                  </p>
+                </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#DC0000] group-hover:bg-[#EE3E42] group-hover:text-white transition-colors shadow-md">
+                  <ArrowRight className="h-5 w-5" />
+                </span>
+              </div>
+            </Link>
 
-                  {/* Subtle bottom gradient for crisp white title */}
-                  <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
-
-                  {/* Clean Top-Left Category Type Pill */}
-                  <span
-                    className={`absolute top-3 left-3 z-10 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold shadow-xs ${
-                      isLiveBird
-                        ? 'bg-[#DC0000] text-white'
-                        : 'bg-white/95 text-[#1E8E3E]'
-                    }`}
-                  >
-                    {isLiveBird ? 'Live Bird' : 'Dressed Meat'}
-                  </span>
-
-                  {/* Bottom Title Only — Clean, Big, Zero Clutter */}
-                  <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5 flex items-end justify-between gap-2 pointer-events-none">
-                    <h3 className="text-[17px] sm:text-[20px] font-extrabold text-white leading-tight drop-shadow-xs">
-                      {cat.name}
-                    </h3>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/90 text-[#DC0000] group-hover:bg-[#EE3E42] group-hover:text-white transition-colors shadow-xs">
-                      <ArrowRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
+            {/* 2. Live Bird (Hover-to-Play 360° Video!) */}
+            <Link
+              to="/shop?type=live"
+              className="group relative overflow-hidden rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_8px_28px_rgba(0,0,0,0.07)] hover:shadow-[0_16px_38px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <HoverVideoMedia
+                  image="/images/live-hyderabadi.jpg"
+                  video="/videos/hyderabadi.mp4"
+                  alt="Live Bird"
+                  isStudio
+                  badgePosition="top-right"
+                />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
+              <span className="absolute top-4 left-4 z-10 rounded-full bg-[#DC0000] px-3 py-1 text-[11px] font-extrabold text-white shadow-xs">
+                800 g – 2 KG Average Weight
+              </span>
+              <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 flex items-end justify-between gap-4 pointer-events-none">
+                <div>
+                  <h3 className="text-[24px] sm:text-[28px] font-extrabold text-white leading-tight">
+                    Live Bird
+                  </h3>
+                  <p className="text-[12.5px] sm:text-[13.5px] text-white/90 mt-1">
+                    Cockerel · Hyderabadi · Layer · Broiler · Parent · Gavrani
+                  </p>
+                </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#DC0000] group-hover:bg-[#EE3E42] group-hover:text-white transition-colors shadow-md">
+                  <ArrowRight className="h-5 w-5" />
+                </span>
+              </div>
+            </Link>
           </div>
         </section>
       </Reveal>
 
-      {/* ─── PRO PICKS FOR YOU (ABIS Pro Featured Section) ────────────────── */}
-      <section className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-10">
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-[22px] sm:text-[26px] font-extrabold text-[#1f2937]">
-              Pro Picks For You
-            </h2>
-            <p className="text-[13px] text-gray-500 mt-0.5">
-              Tap ADD to pick Chamdi nikal ke or Bhuna Hua Chicken
-            </p>
-          </div>
-          <Link
-            to="/shop"
-            className="text-[13px] font-bold text-[#DC0000] hover:underline whitespace-nowrap"
-          >
-            View All →
-          </Link>
-        </div>
-
-        {error ? (
+      {error && (
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 pb-6">
           <ErrorBanner message={error} onRetry={loadHomeData} />
-        ) : loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-80 rounded-[18px] bg-[#FFF0EA] animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {(showAllProPicks ? proPicksSource : proPicksSource.slice(0, 3)).map((product) => (
-                <ProductCard key={product._id} product={product} />
-              ))}
-            </div>
-            {proPicksSource.length > 3 && (
-              <div className="mt-7 text-center">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="md"
-                  onClick={() => setShowAllProPicks((v) => !v)}
-                >
-                  {showAllProPicks
-                    ? 'Show Less'
-                    : `View More (${proPicksSource.length - 3} more)`}
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </section>
+        </div>
+      )}
 
 
       {/* ─── LIVE BIRD SECTION (Full-Bleed Soft Peach Band) ───────────────── */}
@@ -462,8 +427,7 @@ export function HomePage() {
 
 
       {/* ─── STORIES FROM OUR HAPPY HOME (ABIS Pro Cream Grid Polaroids) ──── */}
-      <Reveal>
-        <section className="bg-cream-grid py-14 border-t border-[#f0e5dc]">
+      <section className="bg-cream-grid py-14 border-t border-[#f0e5dc]">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
             <div className="text-center mb-9">
               <p className="font-script text-[28px] text-[#DC0000] leading-none">
@@ -502,7 +466,6 @@ export function HomePage() {
             </div>
           </div>
         </section>
-      </Reveal>
     </div>
   );
 }

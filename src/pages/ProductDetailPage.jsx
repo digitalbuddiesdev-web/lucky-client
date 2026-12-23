@@ -13,7 +13,11 @@ import {
   Heart,
 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
-import { PREP_STYLE_OPTIONS } from '../lib/constants';
+import {
+  isLiveBirdProduct,
+  LIVE_BIRD_WEIGHT_RANGES,
+  PREP_STYLE_OPTIONS,
+} from '../lib/constants';
 import { calculatePrice, formatINR, formatWeight, resolveImageUrl } from '../lib/format';
 import { resolveCategoryOrProductMedia } from '../lib/mediaMap';
 import { useCart } from '../context/CartContext';
@@ -38,8 +42,10 @@ export function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedWeight, setSelectedWeight] = useState(500);
+  const [selectedRange, setSelectedRange] = useState(LIVE_BIRD_WEIGHT_RANGES[3]);
   const [useCustom, setUseCustom] = useState(false);
   const [customGrams, setCustomGrams] = useState(750);
+  const [customLiveKg, setCustomLiveKg] = useState('');
   const [selectedPrep, setSelectedPrep] = useState('');
   const [prepError, setPrepError] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -54,6 +60,7 @@ export function ProductDetailPage() {
       const weights = d.product?.availableWeightsGrams || [500];
       setSelectedWeight(weights.includes(500) ? 500 : weights[0]);
       setUseCustom(false);
+      setCustomLiveKg('');
       setSelectedPrep('');
       setPrepError(false);
       setQuantity(1);
@@ -71,15 +78,28 @@ export function ProductDetailPage() {
     loadProduct();
   }, [slug]);
 
-  const activeGrams = useCustom ? Number(customGrams) : selectedWeight;
+  const isLiveBird = isLiveBirdProduct(product);
+  const parsedLiveKg = Number(customLiveKg);
+  const hasCustomLive = isLiveBird && String(customLiveKg).trim() !== '';
+  const isCustomLiveValid =
+    hasCustomLive && Number.isFinite(parsedLiveKg) && parsedLiveKg >= 0.5 && parsedLiveKg <= 15;
+
+  const activeGrams = isLiveBird
+    ? isCustomLiveValid
+      ? Math.round(parsedLiveKg * 1000)
+      : 0
+    : useCustom
+      ? Number(customGrams)
+      : selectedWeight;
   const minCustom = product?.minCustomWeightGrams || 250;
   const maxCustom = product?.maxCustomWeightGrams || 10000;
-  const isCustomValid =
-    !useCustom ||
-    (Number.isFinite(activeGrams) &&
-      Number.isInteger(activeGrams) &&
-      activeGrams >= minCustom &&
-      activeGrams <= maxCustom);
+  const isCustomValid = isLiveBird
+    ? isCustomLiveValid
+    : !useCustom ||
+      (Number.isFinite(activeGrams) &&
+        Number.isInteger(activeGrams) &&
+        activeGrams >= minCustom &&
+        activeGrams <= maxCustom);
 
   const unitPrice = useMemo(
     () => (product && isCustomValid ? calculatePrice(product.pricePerKg, activeGrams) : 0),
@@ -91,19 +111,34 @@ export function ProductDetailPage() {
     if (!product || !product.isAvailable) return;
     if (!selectedPrep) {
       setPrepError(true);
-      showToast('Please select Chamdi nikal ke or Bhuna Hua Chicken.', 'error');
+      showToast(
+        'Please select Chamdi nikal ke ( Without Skin) or bhunj ke chicken ( Roasted Chicken).',
+        'error'
+      );
       return;
     }
-    if (useCustom && !isCustomValid) {
+    if (isLiveBird && !isCustomLiveValid) {
+      showToast('Please enter your required Weight in KG (between 0.5 and 15 KG).', 'error');
+      return;
+    }
+    if (!isLiveBird && useCustom && !isCustomValid) {
       showToast(
         `Please enter a whole-gram weight between ${minCustom}g and ${maxCustom}g.`,
         'error'
       );
       return;
     }
-    addItem(product, activeGrams, quantity, selectedPrep);
+    const meta = isLiveBird
+      ? {
+          weightRangeLabel: `${parsedLiveKg} KG`,
+          expectedDressedLabel: '',
+        }
+      : {};
+    addItem(product, activeGrams, quantity, selectedPrep, meta);
     showToast(
-      `Added ${quantity} × ${product.name} (${formatWeight(activeGrams)} · ${selectedPrep}) to cart.`
+      `Added ${quantity} × ${product.name} (${
+        isLiveBird ? `${parsedLiveKg} KG` : formatWeight(activeGrams)
+      } · ${selectedPrep}) to cart.`
     );
   };
 
@@ -304,63 +339,117 @@ export function ProductDetailPage() {
               {prepError && (
                 <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#DC0000]">
                   <AlertCircle className="h-4 w-4 shrink-0" />
-                  Please select Chamdi nikal ke or Bhuna Hua Chicken before adding to cart.
+                  Please select Chamdi nikal ke ( Without Skin) or bhunj ke chicken ( Roasted Chicken) before adding to cart.
                 </p>
               )}
             </div>
 
-            {/* Select Weight Box (ABIS Pro clean stacked / pill weight cards) */}
+            {/* Select Weight Box (Live Bird Average Weight Ranges OR Dressed Net Weight) */}
             <div className="rounded-[18px] border border-gray-200 bg-white p-5 space-y-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-[#1f2937]">
                   <Scale className="h-4 w-4 text-[#DC0000]" />
-                  Select Weight
+                  {isLiveBird ? 'Approx. Live Bird Price Chart' : 'Select Weight'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DC0000]">
                   <Zap className="h-3.5 w-3.5 fill-[#DC0000]" />
-                  {settings.estimatedDeliveryTime}
+                  2-Min Shop Approval
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {weights.map((g) => {
-                  const active = !useCustom && selectedWeight === g;
-                  return (
+              {isLiveBird ? (
+                <div className="space-y-4">
+                  {/* Read-Only Price Reference Chart (For Customer View Only) */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {LIVE_BIRD_WEIGHT_RANGES.map((r) => (
+                      <div
+                        key={r.id}
+                        className="rounded-[14px] px-3.5 py-2.5 text-left border border-gray-200 bg-[#f9fafb] text-[#1f2937]"
+                      >
+                        <span className="block text-[12.5px] font-extrabold">{r.label}</span>
+                        <span className="block text-[13px] font-bold text-[#DC0000] mt-0.5">
+                          ~{formatINR(calculatePrice(product.pricePerKg, r.grams))}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Single Weight (KG) Input Only */}
+                  <div className="rounded-[16px] bg-[#FFF0EA] border-2 border-[#f5cfc0] p-4">
+                    <label
+                      htmlFor="custom-live-weight"
+                      className="block text-[13px] font-extrabold text-[#1f2937] mb-2"
+                    >
+                      Weight (KG) <span className="text-[#DC0000]">*</span>
+                    </label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        id="custom-live-weight"
+                        type="number"
+                        step="0.1"
+                        min="0.5"
+                        max="15"
+                        value={customLiveKg}
+                        onChange={(e) => setCustomLiveKg(e.target.value)}
+                        placeholder="e.g. 2"
+                        className={`editorial-input w-40 !py-2.5 text-base font-bold ${
+                          hasCustomLive && !isCustomLiveValid ? '!border-[#DC0000]' : ''
+                        }`}
+                      />
+                      <span className="text-xs font-bold text-gray-600">
+                        {isCustomLiveValid
+                          ? `${parsedLiveKg} KG selected · Final amount will be provided by Chicken Corner`
+                          : 'Enter KG (e.g. 1.5, 2, 2.5)'}
+                      </span>
+                    </div>
+                    {hasCustomLive && !isCustomLiveValid && (
+                      <p className="text-xs font-semibold text-[#DC0000] mt-1.5">
+                        Please enter a weight between 0.5 KG and 15 KG.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {weights.map((g) => {
+                    const active = !useCustom && selectedWeight === g;
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          setUseCustom(false);
+                          setSelectedWeight(g);
+                        }}
+                        className={`rounded-[14px] px-3.5 py-2.5 text-left border-2 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
+                            : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
+                        }`}
+                      >
+                        <span className="block text-[13px] font-extrabold">{formatWeight(g)}</span>
+                        <span className="block text-[12px] font-bold opacity-85">
+                          {formatINR(calculatePrice(product.pricePerKg, g))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {product.allowCustomWeight && (
                     <button
-                      key={g}
                       type="button"
-                      onClick={() => {
-                        setUseCustom(false);
-                        setSelectedWeight(g);
-                      }}
+                      onClick={() => setUseCustom(true)}
                       className={`rounded-[14px] px-3.5 py-2.5 text-left border-2 transition-all cursor-pointer ${
-                        active
-                          ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
-                          : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
+                        useCustom
+                          ? 'bg-[#DC0000] border-[#DC0000] text-white'
+                          : 'bg-[#FFF0EA] border-[#f5cfc0] text-[#DC0000]'
                       }`}
                     >
-                      <span className="block text-[13px] font-extrabold">{formatWeight(g)}</span>
-                      <span className="block text-[12px] font-bold opacity-85">
-                        {formatINR(calculatePrice(product.pricePerKg, g))}
-                      </span>
+                      <span className="block text-[13px] font-extrabold">Custom</span>
+                      <span className="block text-[11px] font-semibold opacity-85">Enter grams</span>
                     </button>
-                  );
-                })}
-                {product.allowCustomWeight && (
-                  <button
-                    type="button"
-                    onClick={() => setUseCustom(true)}
-                    className={`rounded-[14px] px-3.5 py-2.5 text-left border-2 transition-all cursor-pointer ${
-                      useCustom
-                        ? 'bg-[#DC0000] border-[#DC0000] text-white'
-                        : 'bg-[#FFF0EA] border-[#f5cfc0] text-[#DC0000]'
-                    }`}
-                  >
-                    <span className="block text-[13px] font-extrabold">Custom</span>
-                    <span className="block text-[11px] font-semibold opacity-85">Enter grams</span>
-                  </button>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
 
               {useCustom && (
                 <div className="space-y-1.5">
@@ -413,15 +502,26 @@ export function ProductDetailPage() {
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="block text-[11px] text-gray-500">
-                    {formatINR(product.pricePerKg)} ×{' '}
-                    {((isCustomValid ? activeGrams : 0) / 1000).toFixed(2)} KG × {quantity}
-                  </span>
-                  <span className="block text-[26px] font-extrabold text-[#DC0000] leading-none">
-                    {formatINR(lineTotal)}
-                  </span>
-                </div>
+                {isLiveBird ? (
+                  <div className="text-right">
+                    <span className="block text-[11px] font-bold text-gray-500">
+                      Amount Provided By
+                    </span>
+                    <span className="block text-[15px] font-extrabold text-[#DC0000] leading-tight">
+                      Chicken Corner (2-Min Quote)
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-right">
+                    <span className="block text-[11px] text-gray-500">
+                      {formatINR(product.pricePerKg)} ×{' '}
+                      {((isCustomValid ? activeGrams : 0) / 1000).toFixed(2)} KG × {quantity}
+                    </span>
+                    <span className="block text-[26px] font-extrabold text-[#DC0000] leading-none">
+                      {formatINR(lineTotal)}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <Button
@@ -434,8 +534,10 @@ export function ProductDetailPage() {
                 {!product.isAvailable
                   ? 'Out of Stock'
                   : !isCustomValid
-                    ? 'Enter Valid Weight'
-                    : `ADD TO CART — ${formatINR(lineTotal)}`}
+                    ? 'Enter Weight (KG)'
+                    : isLiveBird
+                      ? `ADD TO CART — ${parsedLiveKg} KG`
+                      : `ADD TO CART — ${formatINR(lineTotal)}`}
               </Button>
             </div>
           </div>
@@ -475,12 +577,21 @@ export function ProductDetailPage() {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="text-right">
-              <span className="block text-[10px] text-gray-500">Total</span>
-              <span className="text-[20px] font-extrabold text-[#DC0000]">
-                {formatINR(lineTotal)}
-              </span>
-            </div>
+            {isLiveBird ? (
+              <div className="text-right">
+                <span className="block text-[10px] text-gray-500">Final Price</span>
+                <span className="text-[14px] font-extrabold text-[#DC0000]">
+                  By Chicken Corner
+                </span>
+              </div>
+            ) : (
+              <div className="text-right">
+                <span className="block text-[10px] text-gray-500">Total</span>
+                <span className="text-[20px] font-extrabold text-[#DC0000]">
+                  {formatINR(lineTotal)}
+                </span>
+              </div>
+            )}
             <Button
               type="button"
               size="md"

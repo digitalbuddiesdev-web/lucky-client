@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { apiRequest } from '../lib/api';
-import { PREP_STYLE_OPTIONS } from '../lib/constants';
+import { isLiveBirdProduct, PREP_STYLE_OPTIONS } from '../lib/constants';
 import { calculatePrice, formatWeight } from '../lib/format';
 import { useStore } from './StoreContext';
 
@@ -34,11 +34,13 @@ export function CartProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
-  const addItem = (product, weightGrams, quantity = 1, prepStyle) => {
+  const addItem = (product, weightGrams, quantity = 1, prepStyle, meta = {}) => {
     if (!PREP_STYLE_OPTIONS.includes(prepStyle)) {
       return false;
     }
-    const key = `${product._id}-${weightGrams}-${prepStyle}`;
+    const weightRangeLabel = meta.weightRangeLabel || '';
+    const expectedDressedLabel = meta.expectedDressedLabel || '';
+    const key = `${product._id}-${weightGrams}-${prepStyle}-${weightRangeLabel}`;
     setItems((prev) => {
       const idx = prev.findIndex((i) => i.key === key);
       if (idx > -1) {
@@ -60,6 +62,8 @@ export function CartProvider({ children }) {
           image: product.images?.[0] || '/images/cat-curry-cut.jpg',
           pricePerKg: product.pricePerKg,
           weightGrams: Number(weightGrams),
+          weightRangeLabel,
+          expectedDressedLabel,
           prepStyle,
           availableWeightsGrams: product.availableWeightsGrams || [250, 500, 750, 1000, 1500, 2000],
           quantity: Number(quantity),
@@ -140,6 +144,8 @@ export function CartProvider({ children }) {
           items: items.map((i) => ({
             productId: i.productId,
             weightGrams: i.weightGrams,
+            weightRangeLabel: i.weightRangeLabel || '',
+            expectedDressedLabel: i.expectedDressedLabel || '',
             prepStyle: i.prepStyle,
             quantity: i.quantity,
           })),
@@ -184,11 +190,14 @@ export function CartProvider({ children }) {
       totalWeightGrams += item.weightGrams * item.quantity;
       return {
         ...item,
+        isLiveBird: isLiveBirdProduct(item),
         unitPrice,
         lineTotal,
         weightLabel: formatWeight(item.weightGrams),
       };
     });
+
+    const hasLiveBird = enriched.some((i) => i.isLiveBird);
 
     const threshold = Number(settings.freeDeliveryThreshold || 0);
     const deliveryCharge =
@@ -202,6 +211,7 @@ export function CartProvider({ children }) {
 
     return {
       items: enriched,
+      hasLiveBird,
       totalCount,
       totalWeightGrams,
       subtotal,

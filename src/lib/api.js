@@ -3,7 +3,13 @@ const API_BASE = String(import.meta.env.VITE_API_URL || '').trim().replace(/\/+$
 export async function apiRequest(path, options = {}) {
   const isAdminRoute =
     path.startsWith('/api/admin') || path.startsWith('/api/auth/admin');
-  const tokenKey = isAdminRoute ? 'lc_admin_token' : 'lc_token';
+  const isCornerRoute =
+    path.startsWith('/api/corner') || path.startsWith('/api/auth/corner');
+  const tokenKey = isAdminRoute
+    ? 'lc_admin_token'
+    : isCornerRoute
+      ? 'lc_corner_token'
+      : 'lc_token';
   const token = options.token !== undefined ? options.token : localStorage.getItem(tokenKey);
   const isFormData = options.body instanceof FormData;
 

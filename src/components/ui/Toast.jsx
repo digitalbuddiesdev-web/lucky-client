@@ -5,28 +5,28 @@ const ToastContext = createContext(null);
 
 const TYPE_STYLES = {
   success: {
-    border: 'border-[#234386]/25',
+    border: 'border-green-200',
     icon: CheckCircle2,
-    iconColor: 'text-[#234386]',
-    bar: 'bg-[#234386]',
+    iconColor: 'text-[#1E8E3E]',
+    bar: 'bg-[#1E8E3E]',
   },
   error: {
-    border: 'border-[#ed7328]',
+    border: 'border-[#f5cfc0]',
     icon: AlertCircle,
-    iconColor: 'text-[#ed7328]',
-    bar: 'bg-[#ed7328]',
+    iconColor: 'text-[#DC0000]',
+    bar: 'bg-[#DC0000]',
   },
   warning: {
-    border: 'border-[#ffc400]',
+    border: 'border-amber-300',
     icon: AlertTriangle,
-    iconColor: 'text-[#ed7328]',
-    bar: 'bg-[#ffc400]',
+    iconColor: 'text-amber-600',
+    bar: 'bg-amber-500',
   },
   info: {
-    border: 'border-[#6aa8dc]',
+    border: 'border-[#f5cfc0]',
     icon: Info,
-    iconColor: 'text-[#234386]',
-    bar: 'bg-[#6aa8dc]',
+    iconColor: 'text-[#DC0000]',
+    bar: 'bg-[#EE3E42]',
   },
 };
 
@@ -72,7 +72,7 @@ export function ToastProvider({ children }) {
       <div
         role="status"
         aria-live="polite"
-        className="fixed top-20 right-4 sm:right-5 z-[70] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+        className="fixed bottom-20 md:bottom-5 left-4 sm:left-5 z-[70] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
       >
         {toasts.map((t) => {
           const style = TYPE_STYLES[t.type] || TYPE_STYLES.success;

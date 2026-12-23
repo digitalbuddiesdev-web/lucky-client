@@ -7,6 +7,11 @@ import {
   Clock,
   CheckCircle2,
   Users,
+  Globe,
+  Store,
+  ShieldCheck,
+  ArrowRight,
+  Activity,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { formatDateTime, formatINR, formatWeight } from '../../lib/format';
@@ -18,63 +23,216 @@ export function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadOverview = async () => {
-    setLoading(true);
+  const loadOverview = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await apiRequest('/api/admin/overview');
       setData(res);
     } catch (err) {
-      setError(err.message || 'Could not load overview metrics.');
+      if (!silent) setError(err.message || 'Could not load overview metrics.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadOverview();
+    loadOverview(false);
+    const id = setInterval(() => loadOverview(true), 10000);
+    return () => clearInterval(id);
   }, []);
 
-  if (loading) return <div className="text-[#234386]">Loading dashboard overview...</div>;
-  if (error) return <ErrorBanner message={error} onRetry={loadOverview} />;
-  if (!data) return <div className="text-[#ed7328]">Could not load overview metrics.</div>;
+  if (loading) return <div className="text-[#DC0000] font-bold">Loading Super Admin Overview...</div>;
+  if (error) return <ErrorBanner message={error} onRetry={() => loadOverview(false)} />;
+  if (!data) return <div className="text-[#DC0000]">Could not load overview metrics.</div>;
 
   const { stats, bestSellers, recentOrders } = data;
 
   const kpis = [
-    { label: 'Total Orders', value: stats.totalOrders, icon: ShoppingBag },
-    { label: "Today's Orders", value: stats.todaysOrders, icon: CalendarDays },
-    { label: 'Total Revenue', value: formatINR(stats.totalRevenue), icon: IndianRupee },
-    { label: 'Pending Orders', value: stats.pendingOrders, icon: Clock },
-    { label: 'Completed Orders', value: stats.completedOrders, icon: CheckCircle2 },
-    { label: 'Total Customers', value: stats.totalCustomers, icon: Users },
+    { label: 'Total Revenue', value: formatINR(stats.totalRevenue), icon: IndianRupee, accent: 'text-[#1E8E3E]' },
+    { label: 'Total Orders', value: stats.totalOrders, icon: ShoppingBag, accent: 'text-[#1f2937]' },
+    { label: "Today's Orders", value: stats.todaysOrders, icon: CalendarDays, accent: 'text-[#DC0000]' },
+    { label: 'Active / Pending', value: stats.pendingOrders, icon: Clock, accent: 'text-[#DC0000]' },
+    { label: 'Delivered Orders', value: stats.completedOrders, icon: CheckCircle2, accent: 'text-[#1E8E3E]' },
+    { label: 'Customers', value: stats.totalCustomers, icon: Users, accent: 'text-[#1f2937]' },
   ];
 
   return (
-    <div className="space-y-8">
-      <div>
-        <p className="eyebrow-label text-[#ed7328]">Business Snapshot</p>
-        <h2 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-          Dashboard Overview
-        </h2>
+    <div className="space-y-7">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+            Unified Command Center · Auto-Refreshing
+          </p>
+          <h2 className="text-[28px] sm:text-[36px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+            Super Admin Overview
+          </h2>
+        </div>
+
+        {stats.awaitingApproval > 0 && (
+          <Link
+            to="/admin/corner-monitor"
+            className="inline-flex items-center gap-2 rounded-full bg-[#DC0000] px-4 py-2 text-xs font-extrabold text-white shadow-md animate-pulse"
+          >
+            <Activity className="h-4 w-4" />
+            {stats.awaitingApproval} Order{stats.awaitingApproval > 1 ? 's' : ''} Waiting Corner Approval →
+          </Link>
+        )}
       </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* 3-Portal Live Status Cards (Parent Website + Chicken Corner + CRM) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        {/* Portal 1: Parent Website */}
+        <div className="rounded-[20px] bg-white border border-gray-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0EA] px-2.5 py-0.5 text-[10px] font-extrabold text-[#DC0000]">
+                <Globe className="h-3 w-3" />
+                Portal 1 · Parent Website
+              </span>
+              <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
+                Storefront Catalog
+              </h3>
+            </div>
+            <span className="h-2.5 w-2.5 rounded-full bg-[#1E8E3E] mt-1" title="Live" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#1f2937]">
+                {stats.activeProducts ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-500">Products</span>
+            </div>
+            <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#1f2937]">
+                {stats.activeCategories ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-500">Categories</span>
+            </div>
+            <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#1f2937]">
+                {stats.activeZones ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-500">PIN Zones</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
+            <Link to="/admin/products" className="text-[#DC0000] hover:underline">
+              Manage Catalog →
+            </Link>
+            <Link to="/" target="_blank" className="text-gray-500 hover:text-[#1f2937]">
+              Open Site ↗
+            </Link>
+          </div>
+        </div>
+
+        {/* Portal 2: Chicken Corner Live Bird Approval */}
+        <div className="rounded-[20px] bg-white border-2 border-[#f5cfc0] p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                <Store className="h-3 w-3" />
+                Portal 2 · Chicken Corner
+              </span>
+              <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
+                2-Min Availability Desk
+              </h3>
+            </div>
+            <span className="text-[10px] font-bold text-gray-500">No ₹ shown</span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-[12px] bg-[#FFF0EA] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#DC0000]">
+                {stats.awaitingApproval ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-600">Waiting</span>
+            </div>
+            <div className="rounded-[12px] bg-[#dcf5e8]/60 p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#1E8E3E]">
+                {stats.approvedToday ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-600">Approved</span>
+            </div>
+            <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
+              <span className="block text-[20px] font-extrabold text-gray-700">
+                {stats.declinedOrTimedOutToday ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-500">Missed/Decl.</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
+            <Link to="/admin/corner-monitor" className="text-[#DC0000] hover:underline">
+              Monitor &amp; Override →
+            </Link>
+            <Link to="/corner" target="_blank" className="text-gray-500 hover:text-[#1f2937]">
+              Open Corner ↗
+            </Link>
+          </div>
+        </div>
+
+        {/* Portal 3: Super Admin CRM & Bulk Leads */}
+        <div className="rounded-[20px] bg-white border border-gray-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#111827] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                <ShieldCheck className="h-3 w-3" />
+                Portal 3 · CRM &amp; Bulk
+              </span>
+              <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
+                Inquiries &amp; Party Leads
+              </h3>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 text-center">
+            <div className="rounded-[12px] bg-[#FFF0EA] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#DC0000]">
+                {stats.newEnquiries ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-600">Unread Inquiries</span>
+            </div>
+            <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
+              <span className="block text-[20px] font-extrabold text-[#1f2937]">
+                {stats.bulkEnquiries ?? 0}
+              </span>
+              <span className="text-[10px] font-semibold text-gray-500">Bulk / Party Leads</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
+            <Link to="/admin/settings" className="text-[#DC0000] hover:underline">
+              Open CRM Desk →
+            </Link>
+            <Link to="/admin/orders" className="text-gray-500 hover:text-[#1f2937]">
+              Billing →
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Financial & Order KPIs */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <div
               key={kpi.label}
-              className="rounded-[8px] bg-white p-5 border border-black/10 flex items-center justify-between"
+              className="rounded-[18px] bg-white p-5 border border-gray-200 flex items-center justify-between shadow-xs"
             >
               <div>
-                <p className="font-nav text-[10px] tracking-[0.16em] text-black/50">{kpi.label}</p>
-                <p className="font-display text-[38px] leading-none text-[#234386] mt-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                  {kpi.label}
+                </p>
+                <p className={`text-[28px] sm:text-[32px] font-extrabold leading-none mt-1.5 ${kpi.accent}`}>
                   {kpi.value}
                 </p>
               </div>
-              <div className="h-12 w-12 rounded-full bg-[#fbf9f6] border border-[#234386]/15 flex items-center justify-center text-[#234386]">
+              <div className="h-11 w-11 rounded-full bg-[#FFF0EA] flex items-center justify-center text-[#DC0000] shrink-0">
                 <Icon className="h-5 w-5" />
               </div>
             </div>
@@ -84,24 +242,24 @@ export function AdminOverviewPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Best Sellers */}
-        <div className="lg:col-span-5 rounded-[8px] bg-white p-6 border border-black/10">
-          <h3 className="font-display text-[28px] text-[#234386] mb-4">Best-Selling Cuts</h3>
+        <div className="lg:col-span-5 rounded-[20px] bg-white p-6 border border-gray-200 shadow-xs">
+          <h3 className="text-[20px] font-extrabold text-[#1f2937] mb-4">Best-Selling Cuts</h3>
           {bestSellers.length === 0 ? (
-            <p className="text-sm text-black/55">Sales rankings will appear once orders arrive.</p>
+            <p className="text-sm text-gray-500">Sales rankings will appear once orders arrive.</p>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {bestSellers.map((item) => (
                 <div
                   key={item._id}
-                  className="flex items-center justify-between rounded-[8px] bg-[#fbf9f6] p-3 text-sm"
+                  className="flex items-center justify-between rounded-[14px] bg-[#f9fafb] p-3.5 text-sm"
                 >
                   <div>
-                    <p className="font-semibold text-[#234386]">{item._id}</p>
-                    <p className="text-xs text-black/55">
+                    <p className="font-bold text-[#1f2937]">{item._id}</p>
+                    <p className="text-xs text-gray-500">
                       {item.totalQuantity} packs · {formatWeight(item.totalWeightGrams)}
                     </p>
                   </div>
-                  <span className="font-semibold text-[#234386]">
+                  <span className="font-extrabold text-[#1E8E3E]">
                     {formatINR(item.totalRevenue)}
                   </span>
                 </div>
@@ -111,45 +269,46 @@ export function AdminOverviewPage() {
         </div>
 
         {/* Recent Orders */}
-        <div className="lg:col-span-7 rounded-[8px] bg-white p-6 border border-black/10">
+        <div className="lg:col-span-7 rounded-[20px] bg-white p-6 border border-gray-200 shadow-xs">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-display text-[28px] text-[#234386]">Recent Orders</h3>
+            <h3 className="text-[20px] font-extrabold text-[#1f2937]">Recent Orders</h3>
             <Link
               to="/admin/orders"
-              className="font-nav text-[11px] tracking-[0.14em] text-[#ed7328] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#DC0000] hover:underline"
             >
-              View All →
+              View All
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           {recentOrders.length === 0 ? (
-            <p className="text-sm text-black/55">No orders placed yet.</p>
+            <p className="text-sm text-gray-500">No orders placed yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-black/10 font-nav text-[10px] tracking-[0.14em] text-black/50">
-                    <th className="pb-2 pr-3">Order ID</th>
-                    <th className="pb-2 pr-3">Customer</th>
-                    <th className="pb-2 pr-3">Total</th>
-                    <th className="pb-2">Status</th>
+                  <tr className="border-b border-gray-200 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    <th className="pb-2.5 pr-3">Order ID</th>
+                    <th className="pb-2.5 pr-3">Customer</th>
+                    <th className="pb-2.5 pr-3">Amount</th>
+                    <th className="pb-2.5">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/5">
+                <tbody className="divide-y divide-gray-100">
                   {recentOrders.map((order) => (
                     <tr key={order._id}>
-                      <td className="py-3 pr-3 font-semibold text-[#234386] whitespace-nowrap">
+                      <td className="py-3 pr-3 font-bold text-[#1f2937] whitespace-nowrap">
                         {order.orderId}
-                        <span className="block text-[10px] font-normal text-black/45">
+                        <span className="block text-[10px] font-normal text-gray-400">
                           {formatDateTime(order.createdAt)}
                         </span>
                       </td>
                       <td className="py-3 pr-3">
-                        {order.customer.fullName}
-                        <span className="block text-[10px] text-black/50">
+                        <span className="font-semibold text-[#1f2937]">{order.customer.fullName}</span>
+                        <span className="block text-[10px] text-gray-500">
                           {order.customer.mobile}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 font-semibold text-[#234386]">
+                      <td className="py-3 pr-3 font-extrabold text-[#DC0000]">
                         {formatINR(order.totalAmount)}
                       </td>
                       <td className="py-3">

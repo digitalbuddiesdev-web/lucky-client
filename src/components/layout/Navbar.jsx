@@ -28,7 +28,7 @@ import { PincodeChecker } from '../shop/PincodeChecker';
 export function Navbar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { totalCount, subtotal, setIsOpen } = useCart();
+  const { totalCount, subtotal, hasLiveBird, setIsOpen } = useCart();
   const { favouritesCount } = useFavourites();
   const { user, isAdmin } = useAuth();
   const { savedPincode } = useStore();
@@ -77,26 +77,26 @@ export function Navbar() {
       >
         {/* Main Header Row — ABIS Pro Inspired Spacious Layout */}
         <div
-          className={`mx-auto flex max-w-[1280px] items-center justify-between gap-2.5 sm:gap-5 lg:gap-7 px-3 sm:px-6 transition-all duration-200 ${
+          className={`mx-auto flex max-w-[1280px] items-center justify-between gap-2 sm:gap-5 lg:gap-7 px-3 sm:px-6 transition-all duration-200 ${
             isScrolled ? 'h-[62px] sm:h-[72px]' : 'h-[68px] sm:h-[84px]'
           }`}
         >
           {/* Left Group: Iconic Oval Logo + Clean Location Selector */}
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-5 min-w-0 shrink">
             {/* Iconic Vertical Oval Emblem Logo */}
             <Link
               to="/"
               className="flex flex-col items-center shrink-0 group"
               onClick={() => setMobileOpen(false)}
             >
-              <div className="relative flex flex-col items-center justify-center rounded-[50%] bg-[#DC0000] px-3.5 py-1.5 border-[2px] border-[#f4c553] shadow-[0_3px_10px_rgba(220,0,0,0.22)] group-hover:scale-[1.03] transition-transform duration-150">
+              <div className="relative flex flex-col items-center justify-center rounded-[50%] bg-[#DC0000] px-2.5 sm:px-3.5 py-1.5 border-[2px] border-[#f4c553] shadow-[0_3px_10px_rgba(220,0,0,0.22)] group-hover:scale-[1.03] transition-transform duration-150">
                 <span className="rounded-full bg-[#1E8E3E] px-2 py-[1px] text-[7px] font-extrabold uppercase tracking-[0.14em] text-white leading-none">
                   FRESH
                 </span>
-                <span className="mt-0.5 font-display text-[13px] sm:text-[14px] font-black tracking-tight text-white leading-none">
+                <span className="mt-0.5 font-display text-[12px] sm:text-[14px] font-black tracking-tight text-white leading-none">
                   LUCKY
                 </span>
-                <span className="text-[7.5px] font-bold uppercase tracking-[0.12em] text-[#ffe9b3] leading-none mt-[1px]">
+                <span className="text-[7px] sm:text-[7.5px] font-bold uppercase tracking-[0.12em] text-[#ffe9b3] leading-none mt-[1px]">
                   CHICKEN
                 </span>
               </div>
@@ -109,16 +109,16 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setLocModalOpen(true)}
-              className="flex items-center gap-1.5 text-left rounded-[12px] px-2 py-1.5 hover:bg-white/60 transition-colors cursor-pointer max-w-[165px] sm:max-w-[190px]"
+              className="flex items-center gap-1 sm:gap-1.5 text-left rounded-[12px] px-1.5 sm:px-2 py-1.5 hover:bg-white/60 transition-colors cursor-pointer min-w-0 max-w-[125px] sm:max-w-[190px]"
             >
-              <MapPin className="h-4.5 w-4.5 text-[#7c2d12] fill-[#7c2d12]/15 shrink-0" />
+              <MapPin className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[#7c2d12] fill-[#7c2d12]/15 shrink-0" />
               <div className="leading-tight min-w-0">
-                <span className="flex items-center gap-0.5 text-[13px] sm:text-[14px] font-extrabold text-[#5c2018] truncate">
+                <span className="flex items-center gap-0.5 text-[12.5px] sm:text-[14px] font-extrabold text-[#5c2018] truncate">
                   Nagpur
                   <ChevronDown className="h-3.5 w-3.5 text-[#7c2d12] shrink-0" />
                 </span>
-                <span className="block text-[10.5px] font-medium text-[#8c5a4c] truncate">
-                  {savedPincode ? `PIN ${savedPincode}, Nagpur` : 'Nagpur, Maharashtra'}
+                <span className="block text-[10px] sm:text-[10.5px] font-medium text-[#8c5a4c] truncate">
+                  {savedPincode ? `PIN ${savedPincode}` : 'Nagpur, MH'}
                 </span>
               </div>
             </button>
@@ -366,16 +366,16 @@ export function Navbar() {
                 )}
               </span>
               <span className="hidden sm:block text-[11px] font-bold text-[#374151] group-hover:text-[#DC0000] leading-none whitespace-nowrap">
-                {totalCount > 0 ? `₹${Math.round(subtotal)}` : 'Cart'}
+                {totalCount > 0 ? (hasLiveBird ? `Cart (${totalCount})` : `₹${Math.round(subtotal)}`) : 'Cart'}
               </span>
             </button>
 
-            {/* Circular Profile / Login Button (ABIS Pro Ringed Avatar) */}
+            {/* Circular Profile / Login Button (Desktop/Tablet; Mobile uses bottom nav Profile) */}
             <Link
               to={user ? '/account' : '/auth'}
               title={user ? `My Account (${user.name})` : 'Login / Register'}
               aria-label={user ? 'My Account' : 'Login'}
-              className="group flex flex-col items-center gap-0.5 shrink-0"
+              className="hidden sm:flex group flex-col items-center gap-0.5 shrink-0"
             >
               <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white border-[1.5px] border-[#9a4b38] text-[#4b5563] shadow-xs group-hover:border-[#DC0000] group-hover:text-[#DC0000] group-hover:scale-105 transition-all">
                 <User className="h-5 w-5 fill-current" />

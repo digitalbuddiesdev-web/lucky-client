@@ -55,7 +55,7 @@ export function BulkOrderPage() {
     orderType: 'Party / Function',
     businessOrEvent: '',
     quantityKg: '20 KG',
-    prepStyle: 'Chamdi nikal ke',
+    prepStyle: 'Chamdi nikal ke ( Without Skin)',
     requiredDate: '',
     pincode: '',
     area: '',

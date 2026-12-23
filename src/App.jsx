@@ -23,6 +23,18 @@ const CheckoutPage = lazy(() =>
 const OrderConfirmationPage = lazy(() =>
   import('./pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage }))
 );
+const OrderApprovalPage = lazy(() =>
+  import('./pages/OrderApprovalPage').then((m) => ({ default: m.OrderApprovalPage }))
+);
+const PaymentPage = lazy(() =>
+  import('./pages/PaymentPage').then((m) => ({ default: m.PaymentPage }))
+);
+const CornerLoginPage = lazy(() =>
+  import('./pages/corner/CornerLoginPage').then((m) => ({ default: m.CornerLoginPage }))
+);
+const CornerDashboardPage = lazy(() =>
+  import('./pages/corner/CornerDashboardPage').then((m) => ({ default: m.CornerDashboardPage }))
+);
 const TrackOrderPage = lazy(() =>
   import('./pages/TrackOrderPage').then((m) => ({ default: m.TrackOrderPage }))
 );
@@ -63,6 +75,11 @@ const AdminDeliveryPage = lazy(() =>
 );
 const AdminSettingsPage = lazy(() =>
   import('./pages/admin/AdminSettingsPage').then((m) => ({ default: m.AdminSettingsPage }))
+);
+const AdminCornerMonitorPage = lazy(() =>
+  import('./pages/admin/AdminCornerMonitorPage').then((m) => ({
+    default: m.AdminCornerMonitorPage,
+  }))
 );
 
 function ScrollToTop() {
@@ -116,6 +133,14 @@ export default function App() {
                       <Route path="/product/:slug" element={<ProductDetailPage />} />
                       <Route path="/checkout" element={<CheckoutPage />} />
                       <Route
+                        path="/order-approval/:orderId"
+                        element={<OrderApprovalPage />}
+                      />
+                      <Route
+                        path="/payment/:orderId"
+                        element={<PaymentPage />}
+                      />
+                      <Route
                         path="/order-confirmation/:orderId"
                         element={<OrderConfirmationPage />}
                       />
@@ -126,10 +151,15 @@ export default function App() {
                       <Route path="/account" element={<AccountPage />} />
                     </Route>
 
-                    {/* Admin Login & Dashboard */}
+                    {/* Chicken Corner Counter Approval Portal */}
+                    <Route path="/corner/login" element={<CornerLoginPage />} />
+                    <Route path="/corner" element={<CornerDashboardPage />} />
+
+                    {/* Super Admin Login & Dashboard */}
                     <Route path="/admin/login" element={<AdminLoginPage />} />
                     <Route path="/admin" element={<AdminLayout />}>
                       <Route index element={<AdminOverviewPage />} />
+                      <Route path="corner-monitor" element={<AdminCornerMonitorPage />} />
                       <Route path="products" element={<AdminProductsPage />} />
                       <Route path="categories" element={<AdminCategoriesPage />} />
                       <Route path="orders" element={<AdminOrdersPage />} />

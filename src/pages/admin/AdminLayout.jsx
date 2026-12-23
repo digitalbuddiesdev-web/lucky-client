@@ -7,7 +7,6 @@ import {
   ClipboardList,
   Truck,
   Settings,
-  ArrowLeft,
   ShieldCheck,
   Bell,
   Phone,
@@ -15,6 +14,10 @@ import {
   CheckCircle2,
   MessageCircle,
   LogOut,
+  Store,
+  Globe,
+  ExternalLink,
+  Activity,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
@@ -24,12 +27,13 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 
 const NAV = [
-  { to: '/admin', end: true, icon: LayoutDashboard, label: 'Overview' },
+  { to: '/admin', end: true, icon: LayoutDashboard, label: 'Super Overview' },
+  { to: '/admin/corner-monitor', icon: Activity, label: 'Corner Live Feed' },
+  { to: '/admin/orders', icon: ClipboardList, label: 'Orders & Billing' },
   { to: '/admin/products', icon: Drumstick, label: 'Products & Pricing' },
   { to: '/admin/categories', icon: Tags, label: 'Categories' },
-  { to: '/admin/orders', icon: ClipboardList, label: 'Orders' },
   { to: '/admin/delivery', icon: Truck, label: 'Delivery & PINs' },
-  { to: '/admin/settings', icon: Settings, label: 'Settings & Enquiries' },
+  { to: '/admin/settings', icon: Settings, label: 'CRM & Settings' },
 ];
 
 export function AdminLayout() {
@@ -40,6 +44,7 @@ export function AdminLayout() {
   const [alerts, setAlerts] = useState({
     newEnquiriesCount: 0,
     pendingOrdersCount: 0,
+    awaitingApprovalCount: 0,
     totalAlerts: 0,
     latestEnquiries: [],
   });
@@ -68,7 +73,7 @@ export function AdminLayout() {
           `${newest.name}${newest.pincode ? ` (PIN ${newest.pincode})` : ''} — ${newest.subject}`,
           'info',
           {
-            title: fresh.length > 1 ? `${fresh.length} New Delivery Inquiries` : 'New Delivery Inquiry',
+            title: fresh.length > 1 ? `${fresh.length} New CRM Inquiries` : 'New CRM Inquiry',
             duration: 9000,
             action: {
               label: 'View Inquiry',
@@ -81,14 +86,14 @@ export function AdminLayout() {
         );
       }
     } catch {
-      // Quietly retry on next interval if transient
+      // Quietly retry on next interval
     }
   }, [showToast]);
 
   useEffect(() => {
     if (!admin || !isAdmin) return;
     pollNotifications();
-    const timer = setInterval(pollNotifications, 20000);
+    const timer = setInterval(pollNotifications, 15000);
     return () => clearInterval(timer);
   }, [admin, isAdmin, pollNotifications]);
 
@@ -108,29 +113,29 @@ export function AdminLayout() {
 
   if (adminLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fbf9f6] text-[#234386]">
-        Checking admin permissions...
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7] text-[#DC0000] font-bold">
+        Checking Super Admin permissions...
       </div>
     );
   }
 
   if (!admin || !isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#fbf9f6] px-4">
-        <div className="max-w-md w-full rounded-[8px] bg-white p-8 border border-black/10 text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#234386]/10 text-[#234386]">
+      <div className="min-h-screen flex items-center justify-center bg-[#FFF0EA] px-4">
+        <div className="max-w-md w-full rounded-[24px] bg-white p-8 border border-[#f5d8cc] text-center space-y-4 shadow-lg">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DC0000] text-white">
             <ShieldCheck className="h-7 w-7" />
           </div>
-          <h1 className="font-display text-[36px] text-[#234386] leading-none">
-            Admin Access Required
+          <h1 className="text-[26px] font-extrabold text-[#1f2937] leading-tight">
+            Super Admin Access Required
           </h1>
-          <p className="text-sm text-black/65">
-            Please sign in through the dedicated Admin Login portal to access this dashboard.
+          <p className="text-sm text-gray-600">
+            Sign in through the Super Admin portal to manage Parent Website, Chicken Corner, Orders, and CRM.
           </p>
           <div className="flex flex-col gap-2 pt-2">
-            <Button to="/admin/login">Go to Admin Login</Button>
-            <Button to="/" variant="outlineIndigo" size="sm">
-              Return to Storefront
+            <Button to="/admin/login">Go to Super Admin Login</Button>
+            <Button to="/" variant="secondary" size="sm">
+              Return to Parent Website
             </Button>
           </div>
         </div>
@@ -139,17 +144,21 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fbf9f6] flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-[#234386] text-white shrink-0 flex flex-col">
-        <div className="p-6 border-b border-white/15 flex items-start justify-between gap-2">
+    <div className="min-h-screen bg-[#f5f5f7] flex flex-col lg:flex-row">
+      {/* Executive Dark-Slate & Crimson Super Panel Sidebar */}
+      <aside className="w-full lg:w-[272px] bg-[#111827] text-white shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="p-5 border-b border-white/10 flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <span className="eyebrow-label text-[#ffc400] !text-[10px]">Admin Console</span>
-            <h1 className="font-display text-[30px] leading-none tracking-[0.05em] mt-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[9.5px] font-extrabold uppercase tracking-widest text-white">
+              <ShieldCheck className="h-3 w-3" />
+              Super Panel
+            </span>
+            <h1 className="text-[22px] font-extrabold tracking-tight mt-1.5 leading-none text-white">
               Lucky Chicken
             </h1>
-            <p className="text-xs text-white/65 mt-1 truncate">{admin.email}</p>
+            <p className="text-[11px] text-gray-400 mt-1 truncate">{admin.email}</p>
           </div>
+
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -157,12 +166,12 @@ export function AdminLayout() {
                 setActiveInquiry(null);
                 setModalOpen(true);
               }}
-              aria-label="View delivery inquiry alerts"
-              className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label="View live alerts"
+              className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#DC0000] transition-colors cursor-pointer"
             >
-              <Bell className="h-4.5 w-4.5" />
+              <Bell className="h-4 w-4" />
               {alerts.totalAlerts > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#ed7328] px-1 text-[10px] font-bold text-white">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EE3E42] px-1 text-[10px] font-extrabold text-white">
                   {alerts.totalAlerts}
                 </span>
               )}
@@ -171,45 +180,54 @@ export function AdminLayout() {
               type="button"
               onClick={() => {
                 adminLogout();
-                showToast('Signed out of Admin Console.', 'info');
+                showToast('Signed out of Super Admin Panel.', 'info');
                 navigate('/admin/login');
               }}
-              aria-label="Sign out admin"
-              className="lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#ffc400] hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label="Sign out Super Admin"
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-gray-300 hover:bg-[#DC0000] hover:text-white transition-colors cursor-pointer"
             >
-              <LogOut className="h-4.5 w-4.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        <nav className="flex-1 px-4 py-3 lg:p-4 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-3 lg:p-3.5 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
           {NAV.map((item) => {
             const Icon = item.icon;
             const badge =
-              item.to === '/admin/orders'
-                ? alerts.pendingOrdersCount
-                : item.to === '/admin/settings'
-                  ? alerts.newEnquiriesCount
-                  : 0;
+              item.to === '/admin/corner-monitor'
+                ? alerts.awaitingApprovalCount
+                : item.to === '/admin/orders'
+                  ? alerts.pendingOrdersCount
+                  : item.to === '/admin/settings'
+                    ? alerts.newEnquiriesCount
+                    : 0;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex items-center justify-between gap-2 rounded-[8px] px-3.5 py-2.5 text-sm whitespace-nowrap transition-colors ${
+                  `flex items-center justify-between gap-2 rounded-[12px] px-3.5 py-2.5 text-[13px] whitespace-nowrap transition-all ${
                     isActive
-                      ? 'bg-white text-[#234386] font-semibold'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#DC0000] text-white font-bold shadow-sm'
+                      : 'text-gray-300 hover:bg-white/10 hover:text-white font-medium'
                   }`
                 }
               >
-                <span className="flex items-center gap-3">
+                <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4 shrink-0" />
                   <span>{item.label}</span>
                 </span>
                 {badge > 0 && (
-                  <span className="rounded-full bg-[#ed7328] px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      item.to === '/admin/corner-monitor'
+                        ? 'bg-white text-[#DC0000] animate-pulse'
+                        : 'bg-[#EE3E42] text-white'
+                    }`}
+                  >
                     {badge}
                   </span>
                 )}
@@ -218,70 +236,90 @@ export function AdminLayout() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-white/15 hidden lg:flex flex-col gap-3">
+        {/* Cross-Portal Quick Launchers */}
+        <div className="p-4 border-t border-white/10 hidden lg:flex flex-col gap-2">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500 px-1 mb-0.5">
+            Live Portals
+          </p>
+          <Link
+            to="/"
+            target="_blank"
+            className="flex items-center justify-between rounded-[10px] bg-white/5 hover:bg-white/10 px-3 py-2 text-xs font-semibold text-gray-200 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <Globe className="h-3.5 w-3.5 text-[#EE3E42]" />
+              Parent Website
+            </span>
+            <ExternalLink className="h-3 w-3 text-gray-400" />
+          </Link>
+          <Link
+            to="/corner"
+            target="_blank"
+            className="flex items-center justify-between rounded-[10px] bg-white/5 hover:bg-white/10 px-3 py-2 text-xs font-semibold text-gray-200 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <Store className="h-3.5 w-3.5 text-[#1E8E3E]" />
+              Chicken Corner
+            </span>
+            <ExternalLink className="h-3 w-3 text-gray-400" />
+          </Link>
+
           <button
             type="button"
             onClick={() => {
               adminLogout();
-              showToast('Signed out of Admin Console.', 'info');
+              showToast('Signed out of Super Admin Panel.', 'info');
               navigate('/admin/login');
             }}
-            className="flex items-center gap-2 text-xs font-nav tracking-[0.14em] text-[#ffc400] hover:text-white cursor-pointer"
+            className="mt-2 flex items-center gap-2 px-2 py-1.5 text-xs font-bold text-gray-400 hover:text-white cursor-pointer"
           >
-            <LogOut className="h-4 w-4" />
-            Sign Out Admin
+            <LogOut className="h-3.5 w-3.5" />
+            Sign Out Super Admin
           </button>
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-xs font-nav tracking-[0.14em] text-white/80 hover:text-[#ffc400]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Storefront
-          </Link>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-full overflow-x-hidden">
+      <main className="flex-1 p-4 sm:p-7 lg:p-9 max-w-full overflow-x-clip">
         <Outlet />
       </main>
 
-      {/* Pop-up Modal for Delivery Inquiries & Alerts */}
+      {/* Live Alerts Modal */}
       <Modal
         open={modalOpen}
         onClose={() => {
           setModalOpen(false);
           setActiveInquiry(null);
         }}
-        eyebrow="Live Notifications"
-        title={activeInquiry ? 'Delivery Inquiry Details' : 'New Delivery Inquiries'}
+        eyebrow="Super Admin Live Alerts"
+        title={activeInquiry ? 'Customer Inquiry Details' : 'Live Notifications'}
         size="md"
       >
         {activeInquiry ? (
           <div className="space-y-4">
-            <div className="rounded-[8px] bg-white border border-black/10 p-4 space-y-2 text-sm">
+            <div className="rounded-[14px] bg-white border border-gray-200 p-4 space-y-2 text-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-display text-[26px] text-[#234386] leading-none">
+                <span className="text-[18px] font-extrabold text-[#1f2937]">
                   {activeInquiry.name}
                 </span>
-                <span className="rounded-[16px] bg-[#ffc400]/30 px-2.5 py-0.5 font-nav text-[10px] tracking-[0.14em] text-[#234386]">
+                <span className="rounded-full bg-[#FFF0EA] px-3 py-0.5 text-[11px] font-bold text-[#DC0000]">
                   {activeInquiry.subject}
                 </span>
               </div>
-              <p className="text-xs text-black/50">{formatDateTime(activeInquiry.createdAt)}</p>
-              <div className="flex flex-wrap gap-4 pt-1 text-xs text-[#234386]">
-                <a href={`tel:${activeInquiry.mobile}`} className="inline-flex items-center gap-1 hover:underline">
+              <p className="text-xs text-gray-400">{formatDateTime(activeInquiry.createdAt)}</p>
+              <div className="flex flex-wrap gap-4 pt-1 text-xs text-[#1f2937]">
+                <a href={`tel:${activeInquiry.mobile}`} className="inline-flex items-center gap-1 font-bold hover:text-[#DC0000]">
                   <Phone className="h-3.5 w-3.5" />
                   {activeInquiry.mobile}
                 </a>
                 {activeInquiry.pincode && (
                   <span className="inline-flex items-center gap-1 font-semibold">
-                    <MapPin className="h-3.5 w-3.5 text-[#ed7328]" />
+                    <MapPin className="h-3.5 w-3.5 text-[#DC0000]" />
                     PIN: {activeInquiry.pincode}
                   </span>
                 )}
               </div>
-              <p className="pt-2 border-t border-black/8 text-black/80 leading-relaxed">
+              <p className="pt-2 border-t border-gray-100 text-gray-700 leading-relaxed">
                 {activeInquiry.message}
               </p>
             </div>
@@ -289,11 +327,11 @@ export function AdminLayout() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <a
                 href={`https://wa.me/91${String(activeInquiry.mobile || '').replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(
-                  `Hello ${activeInquiry.name}, regarding your Lucky Chicken inquiry${activeInquiry.pincode ? ` for PIN ${activeInquiry.pincode}` : ''}:`
+                  `Hello ${activeInquiry.name}, regarding your Lucky Chicken ${activeInquiry.subject}:`
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[32px] border border-[#ed7328] px-4 py-2 font-nav text-[10px] font-medium tracking-[0.14em] text-[#ed7328] hover:bg-[#ed7328]/10"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1E8E3E] px-4 py-2 text-xs font-bold text-[#1E8E3E] hover:bg-[#1E8E3E] hover:text-white transition-colors"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 Reply on WhatsApp
@@ -308,7 +346,7 @@ export function AdminLayout() {
                 </Button>
                 <Button
                   size="sm"
-                  variant="outlineIndigo"
+                  variant="secondary"
                   onClick={() => handleUpdateInquiryStatus(activeInquiry._id, 'Closed')}
                 >
                   Close
@@ -318,65 +356,73 @@ export function AdminLayout() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-[8px] bg-white p-3 border border-black/10">
-                <span className="block font-display text-[32px] leading-none text-[#ed7328]">
-                  {alerts.newEnquiriesCount}
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-[14px] bg-[#FFF0EA] p-3 border border-[#f5d8cc]">
+                <span className="block text-[26px] font-extrabold leading-none text-[#DC0000]">
+                  {alerts.awaitingApprovalCount || 0}
                 </span>
-                <span className="font-nav text-[10px] tracking-[0.14em] text-black/55">
-                  New Inquiries
+                <span className="text-[10px] font-bold text-gray-600 mt-1 block">
+                  Corner Waiting
                 </span>
               </div>
-              <div className="rounded-[8px] bg-white p-3 border border-black/10">
-                <span className="block font-display text-[32px] leading-none text-[#234386]">
+              <div className="rounded-[14px] bg-white p-3 border border-gray-200">
+                <span className="block text-[26px] font-extrabold leading-none text-[#1f2937]">
                   {alerts.pendingOrdersCount}
                 </span>
-                <span className="font-nav text-[10px] tracking-[0.14em] text-black/55">
+                <span className="text-[10px] font-bold text-gray-500 mt-1 block">
                   New Orders
+                </span>
+              </div>
+              <div className="rounded-[14px] bg-white p-3 border border-gray-200">
+                <span className="block text-[26px] font-extrabold leading-none text-[#1E8E3E]">
+                  {alerts.newEnquiriesCount}
+                </span>
+                <span className="text-[10px] font-bold text-gray-500 mt-1 block">
+                  CRM Inquiries
                 </span>
               </div>
             </div>
 
             {alerts.latestEnquiries.length === 0 ? (
-              <p className="text-sm text-center text-black/60 py-4">
-                All caught up! No new delivery inquiries right now.
+              <p className="text-sm text-center text-gray-500 py-4">
+                All caught up! No unread CRM inquiries right now.
               </p>
             ) : (
-              <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                 {alerts.latestEnquiries.map((enq) => (
                   <button
                     key={enq._id}
                     type="button"
                     onClick={() => setActiveInquiry(enq)}
-                    className="w-full text-left rounded-[8px] bg-white border border-black/10 p-3.5 hover:border-[#234386] transition-colors cursor-pointer"
+                    className="w-full text-left rounded-[12px] bg-white border border-gray-200 p-3.5 hover:border-[#DC0000] transition-colors cursor-pointer"
                   >
                     <div className="flex justify-between gap-2 text-xs">
-                      <span className="font-semibold text-[#234386]">
+                      <span className="font-bold text-[#1f2937]">
                         {enq.name} {enq.pincode ? `· PIN ${enq.pincode}` : ''}
                       </span>
-                      <span className="text-[#ed7328] font-medium">{enq.subject}</span>
+                      <span className="text-[#DC0000] font-bold">{enq.subject}</span>
                     </div>
-                    <p className="text-xs text-black/65 line-clamp-1 mt-1">{enq.message}</p>
+                    <p className="text-xs text-gray-500 line-clamp-1 mt-1">{enq.message}</p>
                   </button>
                 ))}
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-black/10">
+            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-gray-100">
               <Button
-                to="/admin/settings"
+                to="/admin/corner-monitor"
                 size="sm"
-                variant="outlineIndigo"
+                variant="secondary"
                 onClick={() => setModalOpen(false)}
               >
-                All Enquiries
+                Corner Live Feed
               </Button>
               <Button
                 to="/admin/orders"
                 size="sm"
                 onClick={() => setModalOpen(false)}
               >
-                View Orders
+                All Orders
               </Button>
             </div>
           </div>

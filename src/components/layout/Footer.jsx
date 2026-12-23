@@ -102,8 +102,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/corner/login" className="hover:text-[#DC0000]">
+                  Chicken Corner Dashboard
+                </Link>
+              </li>
+              <li>
                 <Link to="/admin/login" className="hover:text-[#DC0000]">
-                  Admin Portal
+                  Super Admin Panel
                 </Link>
               </li>
             </ul>

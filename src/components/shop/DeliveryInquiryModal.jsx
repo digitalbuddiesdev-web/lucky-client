@@ -143,7 +143,7 @@ export function DeliveryInquiryModal({
                   setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
                 }
                 className="editorial-input pl-9 !py-2.5 text-sm"
-                placeholder="e.g. 411099"
+                placeholder="e.g. 440012"
               />
             </div>
           </div>

@@ -1,28 +1,53 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Lock, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { Button } from '../components/ui/Button';
-import { OrganicBlob } from '../components/brand/OrganicBlob';
+
+function getSafeRedirect(raw) {
+  if (!raw || typeof raw !== 'string') return '/account';
+  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  return '/account';
+}
 
 export function AuthPage() {
   const navigate = useNavigate();
-  const { login, register } = useAuth();
+  const [searchParams] = useSearchParams();
+  const redirectTo = getSafeRedirect(searchParams.get('redirect'));
+  const isFromCheckout = redirectTo === '/checkout';
+
+  const { user, login, register } = useAuth();
   const { showToast } = useToast();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', mobile: '', password: '' });
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (user) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [user, navigate, redirectTo]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (mode === 'register') {
+      const digits = form.mobile.replace(/\D/g, '');
+      if (digits.length !== 10) {
+        showToast('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
+    }
     setLoading(true);
     try {
-      const user =
+      const loggedIn =
         mode === 'login'
           ? await login(form.email, form.password)
           : await register(form);
-      showToast(mode === 'login' ? `Welcome back, ${user.name}!` : 'Account created successfully!');
-      navigate('/account');
+      showToast(
+        mode === 'login' ? `Welcome back, ${loggedIn.name}!` : 'Account created successfully!'
+      );
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -31,37 +56,33 @@ export function AuthPage() {
   };
 
   return (
-    <div className="relative bg-[#fbf9f6] paper-grain min-h-[78vh] flex items-center justify-center py-14 px-4 overflow-hidden">
-      <OrganicBlob
-        color="#ffc400"
-        variant={1}
-        className="hidden md:block absolute -top-24 -right-24 w-96 h-96 opacity-40"
-      />
-      <OrganicBlob
-        color="#a2d3a6"
-        variant={2}
-        className="hidden md:block absolute -bottom-28 -left-24 w-96 h-96 opacity-40"
-      />
-
-      <div className="relative z-10 w-full max-w-md rounded-[8px] bg-white p-8 border border-black/10 shadow-[-14px_10px_49px_0px_rgba(0,0,0,0.09)]">
+    <div className="bg-peach-dots min-h-[78vh] flex items-center justify-center py-12 px-4">
+      <div className="w-full max-w-md rounded-[24px] bg-white p-7 sm:p-9 border border-[#f5d8cc] shadow-[0_14px_40px_rgba(220,0,0,0.08)]">
         <div className="text-center mb-6">
-          <p className="eyebrow-label text-[#ed7328]">Customer Account</p>
-          <h1 className="font-display text-[42px] text-[#234386] leading-none mt-1">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF0EA] text-[#DC0000]">
+            {isFromCheckout ? <ShoppingBag className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
+          </div>
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+            {isFromCheckout ? 'Login Required to Order' : 'Customer Account'}
+          </p>
+          <h1 className="font-display text-[32px] text-[#1f2937] leading-tight mt-1">
             {mode === 'login' ? 'Sign In' : 'Create Account'}
           </h1>
-          <p className="text-xs text-black/60 mt-2">
-            Save delivery addresses, track orders, and reorder your favourite cuts faster.
+          <p className="text-xs text-gray-500 mt-1.5">
+            {isFromCheckout
+              ? 'Sign in or create an account to place your order and track live 2-minute Chicken Corner approval.'
+              : 'Save delivery addresses, track orders, and reorder your favourite cuts faster.'}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 rounded-[32px] bg-[#fbf9f6] p-1 border border-black/10 mb-6">
+        <div className="grid grid-cols-2 rounded-full bg-[#FFF0EA] p-1 border border-[#f5d8cc] mb-6">
           {['login', 'register'].map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setMode(tab)}
-              className={`rounded-[32px] py-2 font-nav text-[11px] tracking-[0.14em] transition-colors cursor-pointer ${
-                mode === tab ? 'bg-[#234386] text-white' : 'text-[#234386]/70'
+              className={`rounded-full py-2 text-xs font-extrabold transition-colors cursor-pointer ${
+                mode === tab ? 'bg-[#DC0000] text-white shadow-xs' : 'text-[#5c2018]'
               }`}
             >
               {tab === 'login' ? 'Login' : 'Register'}
@@ -73,7 +94,7 @@ export function AuthPage() {
           {mode === 'register' && (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#234386] mb-1">Full Name *</label>
+                <label className="block text-xs font-bold text-[#1f2937] mb-1">Full Name *</label>
                 <input
                   required
                   type="text"
@@ -84,9 +105,13 @@ export function AuthPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#234386] mb-1">Mobile Number</label>
+                <label className="block text-xs font-bold text-[#1f2937] mb-1">
+                  Mobile Number *
+                </label>
                 <input
+                  required
                   type="tel"
+                  inputMode="numeric"
                   maxLength={10}
                   value={form.mobile}
                   onChange={(e) =>
@@ -100,7 +125,7 @@ export function AuthPage() {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#234386] mb-1">Email *</label>
+            <label className="block text-xs font-bold text-[#1f2937] mb-1">Email *</label>
             <input
               required
               type="email"
@@ -112,7 +137,7 @@ export function AuthPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#234386] mb-1">Password *</label>
+            <label className="block text-xs font-bold text-[#1f2937] mb-1">Password *</label>
             <input
               required
               type="password"
@@ -124,12 +149,16 @@ export function AuthPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full" size="md" disabled={loading}>
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
             {loading
               ? 'Please wait...'
-              : mode === 'login'
-                ? 'Sign In'
-                : 'Create My Account'}
+              : isFromCheckout
+                ? mode === 'login'
+                  ? 'Sign In & Continue to Checkout'
+                  : 'Create Account & Continue to Checkout'
+                : mode === 'login'
+                  ? 'Sign In'
+                  : 'Create My Account'}
           </Button>
         </form>
       </div>

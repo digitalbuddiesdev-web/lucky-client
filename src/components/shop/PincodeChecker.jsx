@@ -62,7 +62,7 @@ export function PincodeChecker({ compact = false }) {
             maxLength={6}
             value={pincode}
             onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            placeholder="Enter 6-digit PIN code (e.g. 411005)"
+            placeholder="Enter 6-digit PIN code (e.g. 440012)"
             className="editorial-input pl-10"
           />
         </div>

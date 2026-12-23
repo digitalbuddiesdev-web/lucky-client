@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Scale, ChevronDown, X, Check, Heart } from 'lucide-react';
-import { PREP_STYLE_OPTIONS } from '../../lib/constants';
+import {
+  isLiveBirdProduct,
+  LIVE_BIRD_WEIGHT_RANGES,
+  PREP_STYLE_OPTIONS,
+} from '../../lib/constants';
 import { calculatePrice, formatINR, formatWeight } from '../../lib/format';
 import { resolveCategoryOrProductMedia } from '../../lib/mediaMap';
 import { useCart } from '../../context/CartContext';
@@ -14,20 +18,13 @@ export function ProductCard({ product }) {
   const { isFavourite, toggleFavourite } = useFavourites();
   const { showToast } = useToast();
   const fav = isFavourite(product._id);
+  const isLiveBird = isLiveBirdProduct(product);
+
   const media = resolveCategoryOrProductMedia({
     slug: product.slug,
     name: product.name,
     fallbackImage: product.images?.[0],
   });
-
-  const handleToggleFav = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggleFavourite(product);
-    showToast(
-      fav ? `Removed ${product.name} from Favourites.` : `Saved ${product.name} to Favourites!`
-    );
-  };
 
   const weightOptions = useMemo(
     () =>
@@ -37,17 +34,28 @@ export function ProductCard({ product }) {
     [product.availableWeightsGrams]
   );
 
+  // Dressed Chicken weight state
   const defaultWeight = weightOptions.includes(500) ? 500 : weightOptions[0];
   const [selectedWeight, setSelectedWeight] = useState(defaultWeight);
   const [useCustom, setUseCustom] = useState(false);
   const [customGrams, setCustomGrams] = useState(defaultWeight);
+
+  // Live Bird average weight range state (800g-1kg up to 1.8kg-2kg)
+  const [selectedRange, setSelectedRange] = useState(LIVE_BIRD_WEIGHT_RANGES[3]); // 1.4 - 1.6 KG default
+
   const [selectedPrep, setSelectedPrep] = useState('');
   const [overlayOpen, setOverlayOpen] = useState(false);
 
-  const activeGrams = useCustom ? Number(customGrams) : selectedWeight;
+  const activeGrams = isLiveBird
+    ? selectedRange.grams
+    : useCustom
+      ? Number(customGrams)
+      : selectedWeight;
+
   const minCustom = product.minCustomWeightGrams || 250;
   const maxCustom = product.maxCustomWeightGrams || 10000;
   const isCustomValid =
+    isLiveBird ||
     !useCustom ||
     (Number.isFinite(activeGrams) &&
       Number.isInteger(activeGrams) &&
@@ -59,36 +67,49 @@ export function ProductCard({ product }) {
     [product.pricePerKg, activeGrams, isCustomValid]
   );
 
-  const handleAddClick = () => {
-    if (!product.isAvailable) return;
-    if (useCustom && !isCustomValid) {
-      showToast(`Custom weight must be a whole number between ${minCustom}g and ${maxCustom}g.`, 'error');
-      return;
-    }
-    // Compulsory option: Chamdi / Without Skin / Bhuna Hua Chicken
-    if (!selectedPrep) {
-      setOverlayOpen(true);
-      return;
-    }
-    addItem(product, activeGrams, 1, selectedPrep);
-    showToast(`Added ${product.name} (${formatWeight(activeGrams)} · ${selectedPrep}) to cart.`);
-    setOverlayOpen(false);
+  const handleToggleFav = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavourite(product);
+    showToast(
+      fav ? `Removed ${product.name} from Favourites.` : `Saved ${product.name} to Favourites!`
+    );
   };
 
-  const handleConfirmOverlayAdd = (prepChoice) => {
+  const commitAdd = (prepChoice) => {
     const choice = prepChoice || selectedPrep;
     if (!choice) {
-      showToast('Please select Chamdi nikal ke or Bhuna Hua Chicken.', 'error');
+      showToast(
+        'Please select Chamdi nikal ke ( Without Skin) or bhunj ke chicken ( Roasted Chicken).',
+        'error'
+      );
       return;
     }
-    if (useCustom && !isCustomValid) {
+    if (!isCustomValid) {
       showToast(`Custom weight must be between ${minCustom}g and ${maxCustom}g.`, 'error');
       return;
     }
     setSelectedPrep(choice);
-    addItem(product, activeGrams, 1, choice);
-    showToast(`Added ${product.name} (${formatWeight(activeGrams)} · ${choice}) to cart.`);
+    const meta = isLiveBird
+      ? {
+          weightRangeLabel: selectedRange.label,
+          expectedDressedLabel: selectedRange.dressedYield,
+        }
+      : {};
+    addItem(product, activeGrams, 1, choice, meta);
+    showToast(
+      `Added ${product.name} (${isLiveBird ? selectedRange.label : formatWeight(activeGrams)} · ${choice}) to cart.`
+    );
     setOverlayOpen(false);
+  };
+
+  const handleAddClick = () => {
+    if (!product.isAvailable) return;
+    if (!selectedPrep) {
+      setOverlayOpen(true);
+      return;
+    }
+    commitAdd(selectedPrep);
   };
 
   return (
@@ -107,14 +128,12 @@ export function ProductCard({ product }) {
           showBadge={Boolean(media.video)}
         />
 
-        {/* Top-Left Crimson Pill Badge */}
         {product.badge && (
           <span className="absolute top-3 left-3 z-10 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
             {product.badge}
           </span>
         )}
 
-        {/* Top-Right Heart / Favourite Button */}
         <button
           type="button"
           onClick={handleToggleFav}
@@ -126,12 +145,10 @@ export function ProductCard({ product }) {
           <Heart className={`h-4.5 w-4.5 ${fav ? 'fill-[#DC0000]' : ''}`} />
         </button>
 
-        {/* Bottom-Left Rate per KG */}
         <span className="absolute bottom-2.5 left-3 z-10 rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold text-[#1f2937] shadow-xs">
           {formatINR(product.pricePerKg)}/KG
         </span>
 
-        {/* Bottom-Right Indian Non-Veg Symbol (hidden when 360° pill occupies corner) */}
         {!media.video && (
           <span
             title="Fresh Non-Veg"
@@ -142,7 +159,7 @@ export function ProductCard({ product }) {
         )}
 
         {!product.isAvailable && (
-          <div className="absolute inset-0 bg-white/75 flex items-center justify-center">
+          <div className="absolute inset-0 z-20 bg-white/75 flex items-center justify-center">
             <span className="rounded-full bg-[#1f2937] px-3.5 py-1 text-[11px] font-bold text-white">
               Out of Stock
             </span>
@@ -150,7 +167,7 @@ export function ProductCard({ product }) {
         )}
       </Link>
 
-      {/* Card Content (ABIS Pro clean 2-column title & price split) */}
+      {/* Card Body */}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -159,8 +176,8 @@ export function ProductCard({ product }) {
                 {product.name}
               </h3>
             </Link>
-            <p className="mt-0.5 text-[12px] text-gray-500 line-clamp-1">
-              {product.shortDescription || product.servesHint || 'Fresh cut'}
+            <p className="mt-0.5 text-[11.5px] text-gray-500 line-clamp-1">
+              {isLiveBird ? selectedRange.dressedYield : product.shortDescription || 'Fresh cut'}
             </p>
           </div>
 
@@ -169,20 +186,26 @@ export function ProductCard({ product }) {
               {formatINR(totalPrice)}
             </span>
             <span className="mt-1 block text-[10px] font-semibold text-[#1E8E3E]">
-              Fresh Cut
+              {isLiveBird ? 'Approx.' : 'Net Wt.'}
             </span>
           </div>
         </div>
 
-        {/* Weight Selector + Compulsory Option Indicator */}
+        {/* Weight Selector Button + ADD CTA */}
         <div className="mt-3.5 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setOverlayOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-[#f9fafb] px-3 py-1.5 text-[12px] font-semibold text-[#1f2937] hover:border-[#EE3E42] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-[#f9fafb] px-3 py-1.5 text-[11.5px] font-semibold text-[#1f2937] hover:border-[#EE3E42] transition-colors cursor-pointer"
           >
             <Scale className="h-3.5 w-3.5 text-[#DC0000]" />
-            <span>{useCustom && isCustomValid ? formatWeight(activeGrams) : formatWeight(selectedWeight)}</span>
+            <span>
+              {isLiveBird
+                ? selectedRange.label
+                : useCustom && isCustomValid
+                  ? formatWeight(activeGrams)
+                  : formatWeight(selectedWeight)}
+            </span>
             <ChevronDown className="h-3.5 w-3.5 text-gray-500" />
           </button>
 
@@ -197,7 +220,7 @@ export function ProductCard({ product }) {
           </button>
         </div>
 
-        {/* Selected Preparation Status Line */}
+        {/* Skin Option Prompt */}
         <button
           type="button"
           onClick={() => setOverlayOpen(true)}
@@ -206,19 +229,21 @@ export function ProductCard({ product }) {
           <span className="truncate">
             {selectedPrep ? (
               <>
-                Style: <strong className="text-[#DC0000]">{selectedPrep}</strong>
+                Option: <strong className="text-[#DC0000]">{selectedPrep}</strong>
               </>
             ) : (
-              <span className="text-[#DC0000]">Select: Chamdi nikal ke / Bhuna Hua Chicken *</span>
+              <span className="text-[#DC0000]">
+                Select: Chamdi nikal ke / bhunj ke chicken *
+              </span>
             )}
           </span>
           <ChevronDown className="h-3.5 w-3.5 text-[#DC0000] shrink-0 ml-1" />
         </button>
       </div>
 
-      {/* ABIS Pro-Style In-Card Variant & Compulsory Preparation Overlay */}
+      {/* In-Card Weight Range + Compulsory Skin Overlay */}
       {overlayOpen && (
-        <div className="absolute inset-0 z-20 flex flex-col justify-between bg-white/98 backdrop-blur-xs p-4 animate-fade-in overflow-y-auto">
+        <div className="absolute inset-0 z-20 flex flex-col justify-between bg-white/98 backdrop-blur-xs p-3.5 animate-fade-in overflow-y-auto">
           <div>
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
               <h4 className="text-[14px] font-extrabold text-[#1f2937] truncate">{product.name}</h4>
@@ -232,48 +257,84 @@ export function ProductCard({ product }) {
               </button>
             </div>
 
-            {/* Step 1: Weight */}
-            <div className="mt-2.5">
+            {/* Step 1: Weight Range (Live Bird) OR Net Weight (Dressed) */}
+            <div className="mt-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
-                1. Weight ({formatINR(totalPrice)})
+                {isLiveBird
+                  ? `1. Avg. Live Weight (${formatINR(totalPrice)})`
+                  : `1. Net Weight (${formatINR(totalPrice)})`}
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {weightOptions.slice(0, 5).map((g) => {
-                  const active = !useCustom && selectedWeight === g;
-                  return (
+
+              {isLiveBird ? (
+                <>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {LIVE_BIRD_WEIGHT_RANGES.map((r) => {
+                      const active = selectedRange.id === r.id;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setSelectedRange(r)}
+                          className={`rounded-[10px] px-2 py-1.5 text-left border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#DC0000] border-[#DC0000] text-white'
+                              : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
+                          }`}
+                        >
+                          <span className="block text-[11px] font-extrabold leading-tight">
+                            {r.label}
+                          </span>
+                          <span
+                            className={`block text-[9px] leading-tight mt-0.5 ${
+                              active ? 'text-white/85' : 'text-[#1E8E3E]'
+                            }`}
+                          >
+                            {r.dressedYield}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {weightOptions.slice(0, 5).map((g) => {
+                    const active = !useCustom && selectedWeight === g;
+                    return (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => {
+                          setUseCustom(false);
+                          setSelectedWeight(g);
+                        }}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#DC0000] border-[#DC0000] text-white'
+                            : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
+                        }`}
+                      >
+                        {formatWeight(g)}
+                      </button>
+                    );
+                  })}
+                  {product.allowCustomWeight && (
                     <button
-                      key={g}
                       type="button"
-                      onClick={() => {
-                        setUseCustom(false);
-                        setSelectedWeight(g);
-                      }}
+                      onClick={() => setUseCustom(true)}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition-colors cursor-pointer ${
-                        active
+                        useCustom
                           ? 'bg-[#DC0000] border-[#DC0000] text-white'
-                          : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
+                          : 'bg-[#FFF0EA] border-[#f5cfc0] text-[#DC0000]'
                       }`}
                     >
-                      {formatWeight(g)}
+                      Custom
                     </button>
-                  );
-                })}
-                {product.allowCustomWeight && (
-                  <button
-                    type="button"
-                    onClick={() => setUseCustom(true)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold border transition-colors cursor-pointer ${
-                      useCustom
-                        ? 'bg-[#DC0000] border-[#DC0000] text-white'
-                        : 'bg-[#FFF0EA] border-[#f5cfc0] text-[#DC0000]'
-                    }`}
-                  >
-                    Custom
-                  </button>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
 
-              {useCustom && (
+              {!isLiveBird && useCustom && (
                 <div className="mt-2 flex items-center gap-2">
                   <input
                     type="number"
@@ -292,10 +353,10 @@ export function ProductCard({ product }) {
               )}
             </div>
 
-            {/* Step 2: Compulsory Preparation Option */}
-            <div className="mt-3">
+            {/* Step 2: Compulsory Preparation Style */}
+            <div className="mt-2.5">
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#DC0000] mb-1.5">
-                2. Choose Option (Compulsory) *
+                2. Choose Preparation Style (Compulsory) *
               </p>
               <div className="space-y-1.5">
                 {PREP_STYLE_OPTIONS.map((option) => {
@@ -305,7 +366,7 @@ export function ProductCard({ product }) {
                       key={option}
                       type="button"
                       onClick={() => setSelectedPrep(option)}
-                      className={`w-full flex items-center justify-between rounded-[12px] border px-3 py-2 text-[12px] font-bold transition-all cursor-pointer ${
+                      className={`flex items-center justify-between rounded-[10px] border px-2.5 py-2 text-[11.5px] font-bold transition-all cursor-pointer ${
                         active
                           ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
                           : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
@@ -313,11 +374,9 @@ export function ProductCard({ product }) {
                     >
                       <span>{option}</span>
                       {active ? (
-                        <span className="inline-flex h-4.5 w-4.5 items-center justify-center rounded-full bg-[#DC0000] text-white">
-                          <Check className="h-3 w-3" strokeWidth={3} />
-                        </span>
+                        <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={3} />
                       ) : (
-                        <span className="h-4.5 w-4.5 rounded-full border border-gray-300" />
+                        <span className="h-3.5 w-3.5 rounded-full border border-gray-300 shrink-0" />
                       )}
                     </button>
                   );
@@ -329,12 +388,10 @@ export function ProductCard({ product }) {
           <button
             type="button"
             disabled={!selectedPrep || !isCustomValid}
-            onClick={() => handleConfirmOverlayAdd(selectedPrep)}
-            className="mt-3 w-full rounded-full bg-[#EE3E42] py-2.5 text-[12px] font-bold text-white shadow-sm hover:bg-[#DC0000] transition-colors cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
+            onClick={() => commitAdd(selectedPrep)}
+            className="mt-2.5 w-full rounded-full bg-[#EE3E42] py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#DC0000] transition-colors cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
-            {selectedPrep
-              ? `ADD TO CART · ${formatINR(totalPrice)}`
-              : 'Select Option to Add'}
+            {selectedPrep ? `ADD TO CART · ${formatINR(totalPrice)}` : 'Select Preparation Style'}
           </button>
         </div>
       )}

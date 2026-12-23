@@ -21,10 +21,18 @@ import { DeliveryInquiryModal } from '../components/shop/DeliveryInquiryModal';
 
 export function CheckoutPage() {
   const navigate = useNavigate();
-  const { items, subtotal, deliveryCharge, totalAmount, clearCart } = useCart();
-  const { user } = useAuth();
+  const { items, hasLiveBird, subtotal, deliveryCharge, totalAmount, clearCart } = useCart();
+  const { user, loading: authLoading } = useAuth();
   const { settings, savedPincode, updatePincode } = useStore();
   const { showToast } = useToast();
+
+  // Require customer login before accessing checkout
+  useEffect(() => {
+    if (!authLoading && !user) {
+      showToast('Please sign in or create an account to place your order.', 'info');
+      navigate('/auth?redirect=/checkout', { replace: true });
+    }
+  }, [authLoading, user, navigate, showToast]);
 
   const [paymentConfig, setPaymentConfig] = useState({
     razorpayEnabled: false,
@@ -77,7 +85,15 @@ export function CheckoutPage() {
 
   // Fetch authoritative server quote whenever items change
   useEffect(() => {
-    if (items.length === 0) {
+    if (authLoading || !user) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center bg-[#FFF0EA]/40">
+        <div className="h-8 w-8 rounded-full border-2 border-[#f5d8cc] border-t-[#DC0000] animate-spin" />
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
       setServerQuote(null);
       return;
     }
@@ -87,6 +103,8 @@ export function CheckoutPage() {
         items: items.map((i) => ({
           productId: i.productId,
           weightGrams: i.weightGrams,
+          weightRangeLabel: i.weightRangeLabel || '',
+          expectedDressedLabel: i.expectedDressedLabel || '',
           prepStyle: i.prepStyle,
           quantity: i.quantity,
         })),
@@ -148,6 +166,8 @@ export function CheckoutPage() {
       items: items.map((i) => ({
         productId: i.productId,
         weightGrams: i.weightGrams,
+        weightRangeLabel: i.weightRangeLabel || '',
+        expectedDressedLabel: i.expectedDressedLabel || '',
         prepStyle: i.prepStyle,
         quantity: i.quantity,
       })),
@@ -207,7 +227,7 @@ export function CheckoutPage() {
                 },
               });
               clearCart();
-              navigate(`/order-confirmation/${verified.order.orderId}`);
+              navigate(`/order-approval/${verified.order.orderId}`);
             } catch (err) {
               showToast(err.message, 'error');
             }
@@ -230,14 +250,22 @@ export function CheckoutPage() {
       if (data.receiptToken) {
         sessionStorage.setItem(`lc_receipt_${data.order.orderId}`, data.receiptToken);
       }
-      showToast(`Order ${data.order.orderId} placed successfully!`);
-      navigate(`/order-confirmation/${data.order.orderId}`);
+      showToast(`Order ${data.order.orderId} sent to Chicken Corner for 2-minute approval!`);
+      navigate(`/order-approval/${data.order.orderId}`);
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center bg-[#FFF0EA]/40">
+        <div className="h-8 w-8 rounded-full border-2 border-[#f5d8cc] border-t-[#DC0000] animate-spin" />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -471,7 +499,8 @@ export function CheckoutPage() {
               </div>
             </div>
 
-            {/* Payment Method */}
+            {/* Payment Method (hidden for Live Bird orders — amount & confirmation provided by Chicken Corner) */}
+            {!hasLiveBird && (
             <div className="rounded-[8px] bg-white p-6 sm:p-7 border border-black/10 space-y-4">
               <h2 className="font-display text-[28px] text-[#234386]">3. Payment Method</h2>
 
@@ -552,6 +581,7 @@ export function CheckoutPage() {
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {/* Right Order Summary */}
@@ -575,7 +605,8 @@ export function CheckoutPage() {
                     <div className="flex-1 min-w-0">
                       <p className="font-medium text-[#1f2937] truncate">{item.name}</p>
                       <p className="text-xs text-black/55">
-                        {item.weightLabel} × {item.quantity} ({formatINR(item.pricePerKg)}/KG)
+                        {item.weightRangeLabel || item.weightLabel} × {item.quantity}
+                        {!item.isLiveBird ? ` (${formatINR(item.pricePerKg)}/KG)` : ''}
                       </p>
                       {item.prepStyle && (
                         <span className="mt-1 inline-block rounded-full bg-[#FFF0EA] border border-[#f5cfc0] px-2 py-0.5 text-[10px] font-bold text-[#DC0000]">
@@ -583,35 +614,51 @@ export function CheckoutPage() {
                         </span>
                       )}
                     </div>
-                    <span className="font-semibold text-[#234386]">
-                      {formatINR(item.lineTotal)}
-                    </span>
+                    {!item.isLiveBird && (
+                      <span className="font-semibold text-[#234386]">
+                        {formatINR(item.lineTotal)}
+                      </span>
+                    )}
                   </div>
                 ))}
               </div>
 
-              <div className="border-t border-black/10 pt-4 space-y-2 text-sm">
-                <div className="flex justify-between text-black/70">
-                  <span>Subtotal</span>
-                  <span>{formatINR(displaySubtotal)}</span>
+              {hasLiveBird ? (
+                <div className="rounded-[14px] bg-[#FFF0EA] border border-[#f5d8cc] p-4 text-xs text-gray-700 leading-relaxed">
+                  <strong className="text-[#DC0000] block mb-1">
+                    Amount Provided by Chicken Corner
+                  </strong>
+                  Our counter will verify live bird stock within <strong>2 minutes</strong> and send
+                  you the exact Total Weight, After-Cut Weight, and Final Amount to approve.
                 </div>
-                <div className="flex justify-between text-black/70">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Truck className="h-4 w-4 text-[#ed7328]" />
-                    Delivery Charge
-                  </span>
-                  <span className={displayDelivery === 0 ? 'text-[#234386] font-semibold' : ''}>
-                    {displayDelivery === 0 ? 'FREE' : formatINR(displayDelivery)}
-                  </span>
+              ) : (
+                <div className="border-t border-black/10 pt-4 space-y-2 text-sm">
+                  <div className="flex justify-between text-black/70">
+                    <span>Subtotal</span>
+                    <span>{formatINR(displaySubtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-black/70">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Truck className="h-4 w-4 text-[#ed7328]" />
+                      Delivery Charge
+                    </span>
+                    <span className={displayDelivery === 0 ? 'text-[#234386] font-semibold' : ''}>
+                      {displayDelivery === 0 ? 'FREE' : formatINR(displayDelivery)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-lg font-semibold text-[#234386] pt-3 border-t border-black/10">
+                    <span>Final Payable</span>
+                    <span>{formatINR(displayTotal)}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between text-lg font-semibold text-[#234386] pt-3 border-t border-black/10">
-                  <span>Final Payable</span>
-                  <span>{formatINR(displayTotal)}</span>
-                </div>
-              </div>
+              )}
 
               <Button type="submit" className="w-full" size="lg" disabled={submitting}>
-                {submitting ? 'Placing Order...' : `Confirm Order · ${formatINR(displayTotal)}`}
+                {submitting
+                  ? 'Sending Request...'
+                  : hasLiveBird
+                    ? 'Send Request to Chicken Corner'
+                    : `Confirm Order · ${formatINR(displayTotal)}`}
               </Button>
 
               <p className="text-[11px] text-center text-black/50 flex items-center justify-center gap-1.5">

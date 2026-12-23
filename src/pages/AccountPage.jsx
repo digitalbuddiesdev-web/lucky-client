@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, MapPin, Package, Plus, Trash2, User, RotateCcw } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { PREP_STYLE_OPTIONS } from '../lib/constants';
 import { formatDateTime, formatINR } from '../lib/format';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -103,9 +104,13 @@ export function AccountPage() {
   };
 
   const handleReorder = (order) => {
+    let addedCount = 0;
     order.items.forEach((item) => {
       if (item.product) {
-        addItem(
+        const prepStyle = PREP_STYLE_OPTIONS.includes(item.prepStyle)
+          ? item.prepStyle
+          : PREP_STYLE_OPTIONS[0];
+        const ok = addItem(
           {
             _id: item.product,
             name: item.name,
@@ -114,11 +119,21 @@ export function AccountPage() {
             availableWeightsGrams: [250, 500, 750, 1000, 1500, 2000, 3000],
           },
           item.weightGrams,
-          item.quantity
+          item.quantity,
+          prepStyle,
+          {
+            weightRangeLabel: item.weightRangeLabel || '',
+            expectedDressedLabel: item.expectedDressedLabel || '',
+          }
         );
+        if (ok) addedCount += 1;
       }
     });
-    showToast(`Added items from ${order.orderId} to your cart!`, 'success');
+    if (addedCount > 0) {
+      showToast(`Added items from ${order.orderId} to your cart!`, 'success');
+    } else {
+      showToast('Could not add items from this order to cart.', 'error');
+    }
   };
 
   return (

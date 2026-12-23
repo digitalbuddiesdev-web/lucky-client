@@ -1,20 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { isLiveBirdProduct, LIVE_BIRD_SLUGS } from '../lib/constants';
 import { resolveCategoryOrProductMedia } from '../lib/mediaMap';
 import { ProductCard } from '../components/shop/ProductCard';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
 
-const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent', 'gavrani'];
-
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const initialType = searchParams.get('type') || 'all'; // 'all' | 'dressed' | 'live'
   const initialCat = searchParams.get('category') || 'all';
   const initialSearch = searchParams.get('search') || '';
 
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [activeType, setActiveType] = useState(initialType);
   const [activeCategory, setActiveCategory] = useState(initialCat);
   const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState('default');
@@ -23,6 +24,7 @@ export function ShopPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setActiveType(searchParams.get('type') || 'all');
     setActiveCategory(searchParams.get('category') || 'all');
     const urlSearch = searchParams.get('search');
     if (urlSearch !== null) setSearch(urlSearch);
@@ -58,6 +60,16 @@ export function ShopPage() {
     loadProducts();
   }, [activeCategory, search, sort, onlyAvailable]);
 
+  const handleTypeChange = (type) => {
+    setActiveType(type);
+    setActiveCategory('all');
+    const next = new URLSearchParams(searchParams);
+    next.delete('category');
+    if (type === 'all') next.delete('type');
+    else next.set('type', type);
+    setSearchParams(next);
+  };
+
   const handleCategoryChange = (slug) => {
     setActiveCategory(slug);
     const next = new URLSearchParams(searchParams);
@@ -66,91 +78,123 @@ export function ShopPage() {
     setSearchParams(next);
   };
 
-  const activeCatObj = categories.find((c) => c.slug === activeCategory);
+  const visibleProducts = useMemo(() => {
+    if (activeType === 'live') return products.filter((p) => isLiveBirdProduct(p));
+    if (activeType === 'dressed') return products.filter((p) => !isLiveBirdProduct(p));
+    return products;
+  }, [products, activeType]);
+
+  const liveBirdCategories = categories.filter((c) => LIVE_BIRD_SLUGS.includes(c.slug));
+
+  const pageTitle =
+    activeType === 'live'
+      ? 'Live Bird'
+      : activeType === 'dressed'
+        ? 'Dressed Chicken'
+        : 'All Chicken Cuts';
+
+  const pageDesc =
+    activeType === 'live'
+      ? 'Select your Live Bird breed and average weight (800 g – 2 KG). We cut & clean fresh on order with 2-minute Chicken Corner confirmation.'
+      : activeType === 'dressed'
+        ? 'Fresh cleaned Dressed Chicken cuts — Broiler Dressed, Boneless, Leg, Wings, Lollipop & Layer Dressed.'
+        : 'Explore Dressed Chicken and Fresh Live Bird options — choose Chamdi nikal ke ( Without Skin) or bhunj ke chicken ( Roasted Chicken).';
 
   return (
     <div className="bg-white min-h-screen">
-      {/* ABIS Pro Soft Peach Category Header */}
+      {/* Soft Peach Header */}
       <section className="bg-[#FFF0EA] border-b border-[#f5d8cc] py-7">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E8E3E]">
               <ShieldCheck className="h-4 w-4" />
-              Fresh · Cut to Order · Chamdi nikal ke / Bhuna Hua Chicken
+              Fresh · Chamdi nikal ke ( Without Skin) / bhunj ke chicken ( Roasted Chicken)
             </p>
             <h1 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] mt-1 leading-tight">
-              {activeCatObj ? activeCatObj.name : 'All Chicken Cuts'}
+              {pageTitle}
             </h1>
-            <p className="text-[13px] text-gray-600 mt-1 max-w-xl">
-              {activeCatObj?.description ||
-                'Choose from Live Bird (Cockerel, Hyderabadi, Layer, Broiler, Parent) and Dressed Meat (Boneless, Leg, Wings, Lollipop).'}
-            </p>
+            <p className="text-[13px] text-gray-600 mt-1 max-w-xl">{pageDesc}</p>
           </div>
           <div className="rounded-full bg-white border border-[#f5cfc0] px-4 py-2 text-center shadow-xs">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[#1E8E3E]">
               100% Fresh
             </span>
             <span className="block text-[13px] font-extrabold text-[#DC0000]">
-              {products.length} Item{products.length !== 1 ? 's' : ''}
+              {visibleProducts.length} Item{visibleProducts.length !== 1 ? 's' : ''}
             </span>
           </div>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-7">
-        {/* Big Visual Category Selector Strip */}
-        <div className="flex flex-nowrap gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-4 mb-6 border-b border-gray-100">
-          <button
-            type="button"
-            onClick={() => handleCategoryChange('all')}
-            className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] border-2 transition-all cursor-pointer ${
-              activeCategory === 'all'
-                ? 'border-[#DC0000] ring-3 ring-[#DC0000]/15 shadow-md'
-                : 'border-gray-200 hover:border-[#EE3E42]'
-            }`}
-          >
-            <img
-              src="/images/hero-chicken.jpg"
-              alt="All Items"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-            <span className="absolute inset-x-2 bottom-2 text-left text-[12px] font-extrabold text-white leading-tight">
-              All Items
-            </span>
-          </button>
-
-          {categories.map((cat) => {
-            const active = activeCategory === cat.slug;
-            const media = resolveCategoryOrProductMedia({
-              slug: cat.slug,
-              name: cat.name,
-              fallbackImage: cat.image,
-            });
+        {/* 2 Primary Category Switcher Tabs: All | Dressed Chicken | Live Bird */}
+        <div className="flex flex-wrap gap-3 mb-5">
+          {[
+            { id: 'all', label: 'All Chicken' },
+            { id: 'dressed', label: 'Dressed Chicken' },
+            { id: 'live', label: 'Live Bird (800 g – 2 KG)' },
+          ].map((tab) => {
+            const active = activeType === tab.id;
             return (
               <button
-                key={cat._id}
+                key={tab.id}
                 type="button"
-                onClick={() => handleCategoryChange(cat.slug)}
-                className={`group relative overflow-hidden rounded-[16px] shrink-0 w-28 sm:w-32 aspect-[4/3] bg-white border-2 transition-all cursor-pointer ${
+                onClick={() => handleTypeChange(tab.id)}
+                className={`rounded-full px-5 py-2 text-[13px] font-extrabold border transition-all cursor-pointer ${
                   active
-                    ? 'border-[#DC0000] ring-3 ring-[#DC0000]/15 shadow-md'
-                    : 'border-gray-200 hover:border-[#EE3E42]'
+                    ? 'bg-[#DC0000] border-[#DC0000] text-white shadow-sm'
+                    : 'bg-white border-gray-200 text-[#1f2937] hover:border-[#EE3E42]'
                 }`}
               >
-                <img
-                  src={media.image}
-                  alt={cat.name}
-                  className={`h-full w-full ${media.isStudio ? 'object-contain bg-white' : 'object-cover'} transition-transform duration-300 group-hover:scale-105`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                <span className="absolute inset-x-2 bottom-2 text-left text-[12px] font-extrabold text-white leading-tight line-clamp-2">
-                  {cat.name}
-                </span>
+                {tab.label}
               </button>
             );
           })}
         </div>
+
+        {/* Live Bird Breed Sub-Cards (shown when Live Bird is active) */}
+        {activeType === 'live' && liveBirdCategories.length > 0 && (
+          <div className="flex flex-nowrap gap-3.5 overflow-x-auto no-scrollbar pb-4 mb-5 border-b border-gray-100">
+            <button
+              type="button"
+              onClick={() => handleCategoryChange('all')}
+              className={`rounded-full px-4 py-2 text-xs font-extrabold border shrink-0 cursor-pointer ${
+                activeCategory === 'all'
+                  ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
+                  : 'bg-white border-gray-200 text-gray-700'
+              }`}
+            >
+              All Live Birds
+            </button>
+            {liveBirdCategories.map((cat) => {
+              const active = activeCategory === cat.slug;
+              const media = resolveCategoryOrProductMedia({
+                slug: cat.slug,
+                name: cat.name,
+                fallbackImage: cat.image,
+              });
+              return (
+                <button
+                  key={cat._id}
+                  type="button"
+                  onClick={() => handleCategoryChange(cat.slug)}
+                  className={`inline-flex items-center gap-2 rounded-full pr-4 pl-1.5 py-1 text-xs font-extrabold border shrink-0 cursor-pointer transition-all ${
+                    active
+                      ? 'bg-[#FFF0EA] border-[#DC0000] text-[#DC0000]'
+                      : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
+                  }`}
+                >
+                  <img
+                    src={media.image}
+                    alt={cat.name}
+                    className="h-7 w-7 rounded-full object-contain bg-white border border-gray-200"
+                  />
+                  <span>{cat.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Filter & Sort Toolbar */}
         <div className="mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
@@ -160,7 +204,7 @@ export function ShopPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Cockerel, Broiler, Boneless, Wings, Lollipop..."
+              placeholder="Search Cockerel, Broiler, Hyderabadi, Boneless, Wings..."
               className="w-full rounded-full border border-gray-200 bg-[#f9fafb] pl-10 pr-4 py-2.5 text-[13px] outline-none focus:bg-white focus:border-[#EE3E42]"
             />
           </div>
@@ -193,7 +237,7 @@ export function ShopPage() {
           </div>
         </div>
 
-        {/* Product Grid (3 columns on desktop, 1 on mobile like ABIS Pro) */}
+        {/* Product Grid */}
         {error ? (
           <ErrorBanner message={error} onRetry={loadProducts} className="mb-8" />
         ) : loading ? (
@@ -202,16 +246,16 @@ export function ShopPage() {
               <div key={n} className="h-80 rounded-[18px] bg-[#FFF0EA] animate-pulse" />
             ))}
           </div>
-        ) : products.length === 0 ? (
+        ) : visibleProducts.length === 0 ? (
           <div className="rounded-[18px] border border-[#f5d8cc] bg-[#FFF0EA] p-14 text-center">
             <h3 className="text-[20px] font-bold text-[#1f2937]">No matching items found</h3>
             <p className="text-[13px] text-gray-600 mt-1.5">
-              Try clearing your search or selecting another category.
+              Try clearing your search or switching between Dressed Chicken and Live Bird.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pb-10">
-            {products.map((product) => (
+            {visibleProducts.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
           </div>

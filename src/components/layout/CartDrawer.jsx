@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, Plus, Minus, ShoppingBag, Truck, Info } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { PREP_STYLE_OPTIONS } from '../../lib/constants';
 import { formatINR, formatWeight, resolveImageUrl } from '../../lib/format';
@@ -9,6 +10,7 @@ import { Button } from '../ui/Button';
 export function CartDrawer() {
   const {
     items,
+    hasLiveBird,
     isOpen,
     setIsOpen,
     subtotal,
@@ -21,6 +23,7 @@ export function CartDrawer() {
     updatePrepStyle,
     removeItem,
   } = useCart();
+  const { user } = useAuth();
   const { settings } = useStore();
 
   useEffect(() => {
@@ -62,8 +65,8 @@ export function CartDrawer() {
           </button>
         </div>
 
-        {/* Free Delivery Progress */}
-        {items.length > 0 && freeDeliveryThreshold > 0 && (
+        {/* Free Delivery Progress (hidden for Live Bird quote orders) */}
+        {items.length > 0 && !hasLiveBird && freeDeliveryThreshold > 0 && (
           <div className="bg-white border-b border-gray-200 px-5 py-2.5">
             <div className="flex items-center gap-2 text-[12px] font-medium text-[#1f2937] mb-1.5">
               <Truck className="h-4 w-4 text-[#DC0000] shrink-0" />
@@ -141,36 +144,48 @@ export function CartDrawer() {
                           ))}
                         </select>
 
-                        <select
-                          value={item.weightGrams}
-                          onChange={(e) => updateWeight(item.key, Number(e.target.value))}
-                          aria-label={`Weight for ${item.name}`}
-                          className="rounded-full border border-gray-200 bg-[#f9fafb] px-2.5 py-0.5 text-[11px] font-semibold text-[#1f2937] outline-none focus:border-[#EE3E42] cursor-pointer"
-                        >
-                          {!item.availableWeightsGrams?.includes(item.weightGrams) && (
-                            <option value={item.weightGrams}>
-                              {formatWeight(item.weightGrams)}
-                            </option>
-                          )}
-                          {(
-                            item.availableWeightsGrams || [250, 500, 750, 1000, 1500, 2000]
-                          ).map((g) => (
-                            <option key={g} value={g}>
-                              {formatWeight(g)}
-                            </option>
-                          ))}
-                        </select>
+                        {item.weightRangeLabel ? (
+                          <span className="rounded-full border border-gray-200 bg-[#f9fafb] px-2.5 py-0.5 text-[11px] font-semibold text-[#1f2937]">
+                            {item.weightRangeLabel}
+                          </span>
+                        ) : (
+                          <select
+                            value={item.weightGrams}
+                            onChange={(e) => updateWeight(item.key, Number(e.target.value))}
+                            aria-label={`Weight for ${item.name}`}
+                            className="rounded-full border border-gray-200 bg-[#f9fafb] px-2.5 py-0.5 text-[11px] font-semibold text-[#1f2937] outline-none focus:border-[#EE3E42] cursor-pointer"
+                          >
+                            {!item.availableWeightsGrams?.includes(item.weightGrams) && (
+                              <option value={item.weightGrams}>
+                                {formatWeight(item.weightGrams)}
+                              </option>
+                            )}
+                            {(
+                              item.availableWeightsGrams || [250, 500, 750, 1000, 1500, 2000]
+                            ).map((g) => (
+                              <option key={g} value={g}>
+                                {formatWeight(g)}
+                              </option>
+                            ))}
+                          </select>
+                        )}
                       </div>
 
                       <div className="mt-2.5 flex items-center justify-between">
-                        <div>
-                          <span className="text-[14px] font-extrabold text-[#DC0000]">
-                            {formatINR(item.lineTotal)}
+                        {item.isLiveBird ? (
+                          <span className="text-[11px] font-bold text-[#DC0000]">
+                            Price by Chicken Corner
                           </span>
-                          <span className="ml-1.5 text-[10px] text-gray-500">
-                            ({formatINR(item.pricePerKg)}/KG)
-                          </span>
-                        </div>
+                        ) : (
+                          <div>
+                            <span className="text-[14px] font-extrabold text-[#DC0000]">
+                              {formatINR(item.lineTotal)}
+                            </span>
+                            <span className="ml-1.5 text-[10px] text-gray-500">
+                              ({formatINR(item.pricePerKg)}/KG)
+                            </span>
+                          </div>
+                        )}
 
                         {/* Pill Stepper */}
                         <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
@@ -206,26 +221,34 @@ export function CartDrawer() {
                 ))}
               </div>
 
-              {/* Bill Details */}
-              <div className="rounded-[18px] bg-white border border-dashed border-gray-300 p-4 space-y-2 text-[13px]">
-                <h3 className="text-[12px] font-bold uppercase tracking-wide text-[#1f2937] pb-1">
-                  Bill Details
-                </h3>
-                <div className="flex justify-between text-gray-600">
-                  <span>Subtotal</span>
-                  <span>{formatINR(subtotal)}</span>
+              {/* Bill Details (hidden for Live Bird — amount is set by Chicken Corner) */}
+              {hasLiveBird ? (
+                <div className="rounded-[18px] bg-[#FFF0EA] border border-[#f5d8cc] p-4 text-[12px] text-gray-700 leading-relaxed">
+                  <strong className="text-[#DC0000] block mb-0.5">Live Bird Quote Process</strong>
+                  Final weight, after-cut weight, and exact amount will be provided by{' '}
+                  <strong>Chicken Corner</strong> within 2 minutes after you submit your request.
                 </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Delivery Charge</span>
-                  <span className={deliveryCharge === 0 ? 'font-bold text-[#1E8E3E]' : ''}>
-                    {deliveryCharge === 0 ? 'FREE' : formatINR(deliveryCharge)}
-                  </span>
+              ) : (
+                <div className="rounded-[18px] bg-white border border-dashed border-gray-300 p-4 space-y-2 text-[13px]">
+                  <h3 className="text-[12px] font-bold uppercase tracking-wide text-[#1f2937] pb-1">
+                    Bill Details
+                  </h3>
+                  <div className="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span>{formatINR(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-gray-600">
+                    <span>Delivery Charge</span>
+                    <span className={deliveryCharge === 0 ? 'font-bold text-[#1E8E3E]' : ''}>
+                      {deliveryCharge === 0 ? 'FREE' : formatINR(deliveryCharge)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between font-extrabold text-[15px] text-[#DC0000] pt-2 border-t border-dashed border-gray-200">
+                    <span>Total</span>
+                    <span>{formatINR(totalAmount)}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between font-extrabold text-[15px] text-[#DC0000] pt-2 border-t border-dashed border-gray-200">
-                  <span>Total</span>
-                  <span>{formatINR(totalAmount)}</span>
-                </div>
-              </div>
+              )}
             </>
           )}
         </div>
@@ -233,21 +256,32 @@ export function CartDrawer() {
         {/* Sticky Footer CTA */}
         {items.length > 0 && (
           <div className="border-t border-gray-200 bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-4">
-            <div>
-              <span className="flex items-center gap-1 text-[11px] text-gray-500">
-                Total <Info className="h-3 w-3" />
-              </span>
-              <span className="text-[19px] font-extrabold text-[#1f2937]">
-                {formatINR(totalAmount)}
-              </span>
-            </div>
+            {hasLiveBird ? (
+              <div>
+                <span className="block text-[10px] font-bold uppercase text-gray-500">
+                  Final Amount
+                </span>
+                <span className="text-[13px] font-extrabold text-[#DC0000]">
+                  By Chicken Corner
+                </span>
+              </div>
+            ) : (
+              <div>
+                <span className="flex items-center gap-1 text-[11px] text-gray-500">
+                  Total <Info className="h-3 w-3" />
+                </span>
+                <span className="text-[19px] font-extrabold text-[#1f2937]">
+                  {formatINR(totalAmount)}
+                </span>
+              </div>
+            )}
             <Button
-              to="/checkout"
+              to={user ? '/checkout' : '/auth?redirect=/checkout'}
               className="flex-1 max-w-[230px]"
               size="md"
               onClick={() => setIsOpen(false)}
             >
-              Proceed to Checkout
+              {user ? 'Proceed to Checkout' : 'Login to Checkout'}
             </Button>
           </div>
         )}

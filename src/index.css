@@ -201,6 +201,55 @@
   }
 }
 
+@keyframes flyToShop {
+  0% {
+    transform: translate3d(-12px, 4px, 0) scale(0.9);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(52px, -8px, 0) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(108px, 2px, 0) scale(0.92);
+    opacity: 0.35;
+  }
+}
+
+@keyframes chopMotion {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  35% {
+    transform: rotate(-28deg) translateY(-7px);
+  }
+  55% {
+    transform: rotate(10deg) translateY(4px);
+  }
+}
+
+@keyframes handOverBag {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -4px, 0) scale(1.05);
+  }
+}
+
+.animate-fly-to-shop {
+  animation: flyToShop 2.2s ease-in-out infinite;
+}
+
+.animate-chop {
+  transform-origin: 72% 72%;
+  animation: chopMotion 0.95s ease-in-out infinite;
+}
+
+.animate-handover {
+  animation: handOverBag 1.8s ease-in-out infinite;
+}
+
 .animate-fade-in {
   animation: fadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
