@@ -100,6 +100,16 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const googleLogin = async (credential) => {
+    const data = await apiRequest('/api/auth/google', {
+      method: 'POST',
+      body: { credential },
+    });
+    localStorage.setItem('lc_token', data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = () => {
     localStorage.removeItem('lc_token');
     setUser(null);
@@ -148,6 +158,7 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
+        googleLogin,
         logout,
         setUser,
         refreshUser,

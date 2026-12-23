@@ -45,26 +45,28 @@ export function Modal({
         className={`relative z-10 w-full ${widths[size] || widths.md} max-h-[90vh] overflow-y-auto rounded-[12px] bg-white border border-gray-200 shadow-2xl animate-scale-in`}
       >
         {(title || eyebrow) && (
-          <div className="flex items-start justify-between gap-4 border-b border-black/10 bg-white px-6 py-4 rounded-t-[8px]">
-            <div>
+          <div className="flex items-start justify-between gap-3 border-b border-gray-100 bg-white px-4 sm:px-6 py-4 rounded-t-[12px]">
+            <div className="min-w-0">
               {eyebrow && (
-                <p className="eyebrow-label text-[#ed7328] !text-[10px] mb-0.5">{eyebrow}</p>
+                <p className="eyebrow-label text-[#DC0000] !text-[10px] mb-0.5">{eyebrow}</p>
               )}
               {title && (
-                <h2 className="font-display text-[30px] leading-none text-[#234386]">{title}</h2>
+                <h2 className="font-display text-[22px] sm:text-[26px] leading-tight text-[#1f2937]">
+                  {title}
+                </h2>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10 text-black/60 hover:border-[#234386] hover:text-[#234386] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:border-[#DC0000] hover:text-[#DC0000] transition-colors cursor-pointer"
             >
-              <X className="h-4.5 w-4.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         )}
-        <div className="p-6">{children}</div>
+        <div className="p-4 sm:p-6">{children}</div>
       </div>
     </div>
   );

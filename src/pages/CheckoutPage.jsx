@@ -286,22 +286,13 @@ export function CheckoutPage() {
   const displayTotal = serverQuote?.totalAmount ?? totalAmount;
 
   return (
-    <div className="bg-[#fbf9f6] paper-grain py-12 sm:py-16">
+    <div className="bg-[#fbf9f6] paper-grain py-8 sm:py-14">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-10">
-          <p className="eyebrow-label text-[#ed7328]">Doorstep Delivery Checkout</p>
-          <h1 className="font-display text-[48px] text-[#234386] leading-none mt-1">
-            Review & Place Your Order
+        <div className="mb-7 sm:mb-10">
+          <p className="eyebrow-label text-[#DC0000]">Doorstep Delivery Checkout</p>
+          <h1 className="font-display text-[30px] sm:text-[42px] text-[#1f2937] leading-tight mt-1">
+            Review &amp; Place Your Order
           </h1>
-          {!user && (
-            <p className="mt-2 text-sm text-black/65">
-              Checking out as a guest. Have an account?{' '}
-              <Link to="/auth" className="text-[#234386] font-semibold underline">
-                Sign in
-              </Link>{' '}
-              for saved addresses & order history.
-            </p>
-          )}
         </div>
 
         <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -411,7 +402,7 @@ export function CheckoutPage() {
                     value={form.area}
                     onChange={(e) => setForm({ ...form, area: e.target.value })}
                     className="editorial-input"
-                    placeholder="e.g. Shivaji Nagar"
+                    placeholder="e.g. Sitabuldi, Dhantoli"
                   />
                 </div>
                 <div>
@@ -428,7 +419,7 @@ export function CheckoutPage() {
                       setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })
                     }
                     className="editorial-input"
-                    placeholder="e.g. 411005"
+                    placeholder="e.g. 440012"
                   />
                 </div>
                 <div>

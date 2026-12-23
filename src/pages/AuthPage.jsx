@@ -4,6 +4,7 @@ import { Lock, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { Button } from '../components/ui/Button';
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 
 function getSafeRedirect(raw) {
   if (!raw || typeof raw !== 'string') return '/account';
@@ -17,11 +18,24 @@ export function AuthPage() {
   const redirectTo = getSafeRedirect(searchParams.get('redirect'));
   const isFromCheckout = redirectTo === '/checkout';
 
-  const { user, login, register } = useAuth();
+  const { user, login, register, googleLogin } = useAuth();
   const { showToast } = useToast();
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', mobile: '', password: '' });
   const [loading, setLoading] = useState(false);
+
+  const handleGoogleCredential = async (credential) => {
+    setLoading(true);
+    try {
+      const loggedIn = await googleLogin(credential);
+      showToast(`Welcome, ${loggedIn.name}!`);
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      showToast(err.message || 'Google Sign-In failed.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (user) {
@@ -73,6 +87,22 @@ export function AuthPage() {
               ? 'Sign in or create an account to place your order and track live 2-minute Chicken Corner approval.'
               : 'Save delivery addresses, track orders, and reorder your favourite cuts faster.'}
           </p>
+        </div>
+
+        {/* Continue with Google */}
+        <div className="mb-5">
+          <GoogleSignInButton
+            disabled={loading}
+            onCredential={handleGoogleCredential}
+            onError={(msg) => showToast(msg, 'error')}
+          />
+          <div className="relative my-5 flex items-center justify-center">
+            <span className="w-full border-t border-gray-200" />
+            <span className="bg-white px-3 text-[11px] font-bold uppercase tracking-wider text-gray-400 whitespace-nowrap">
+              or with email
+            </span>
+            <span className="w-full border-t border-gray-200" />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 rounded-full bg-[#FFF0EA] p-1 border border-[#f5d8cc] mb-6">

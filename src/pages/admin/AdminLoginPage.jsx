@@ -33,26 +33,25 @@ export function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#234386] flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-[8px] bg-white p-8 shadow-[-14px_18px_54px_0px_rgba(0,0,0,0.28)] space-y-6">
+    <div className="min-h-screen bg-[#111827] flex flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-[24px] bg-white p-6 sm:p-8 shadow-2xl space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#234386] text-[#ffc400]">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#DC0000] text-white shadow-md">
             <ShieldCheck className="h-7 w-7" />
           </div>
-          <p className="eyebrow-label text-[#ed7328] !text-[10px]">Restricted Portal</p>
-          <h1 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-            Admin Login
+          <p className="eyebrow-label text-[#DC0000] !text-[10px]">Restricted Super Panel</p>
+          <h1 className="font-display text-[30px] sm:text-[36px] text-[#1f2937] leading-tight mt-1">
+            Super Admin Login
           </h1>
-          <p className="text-xs text-black/60 mt-2">
-            Sign in with your Lucky Chicken administrator credentials to manage products, orders,
-            pricing, and delivery zones.
+          <p className="text-xs text-gray-500 mt-1.5">
+            Sign in to manage Parent Website, Chicken Corner Live Feed, Orders, Inventory, and CRM.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#234386] mb-1">
-              Administrator Email *
+            <label className="block text-xs font-bold text-[#1f2937] mb-1">
+              Super Admin Email *
             </label>
             <input
               required
@@ -66,7 +65,7 @@ export function AdminLoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#234386] mb-1">Password *</label>
+            <label className="block text-xs font-bold text-[#1f2937] mb-1">Password *</label>
             <input
               required
               type="password"
@@ -78,22 +77,22 @@ export function AdminLoginPage() {
             />
           </div>
 
-          <Button type="submit" className="w-full" size="md" disabled={loading}>
+          <Button type="submit" className="w-full" size="lg" disabled={loading}>
             <Lock className="h-4 w-4" />
-            {loading ? 'Verifying...' : 'Sign In to Admin Console'}
+            {loading ? 'Verifying...' : 'Sign In to Super Panel'}
           </Button>
         </form>
 
-        <div className="pt-4 border-t border-black/10 flex items-center justify-between text-xs">
+        <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-[#234386] hover:text-[#ed7328] font-medium"
+            className="inline-flex items-center gap-1.5 text-gray-600 hover:text-[#DC0000] font-semibold"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Storefront
+            Parent Website
           </Link>
-          <Link to="/auth" className="text-black/55 hover:text-[#234386]">
-            Customer Login →
+          <Link to="/corner/login" className="text-[#DC0000] hover:underline font-bold">
+            Chicken Corner CRM →
           </Link>
         </div>
       </div>

@@ -361,7 +361,7 @@ export function OrderApprovalPage() {
             </p>
 
             {/* Exact Quote Breakdown */}
-            <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
               <div className="rounded-[16px] bg-[#FFF0EA] border border-[#f5d8cc] p-3.5">
                 <span className="block text-[10px] font-bold uppercase text-gray-500">
                   Total Weight

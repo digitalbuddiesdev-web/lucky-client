@@ -40,7 +40,7 @@ export function ContactPage() {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="max-w-2xl">
           <p className="eyebrow-label text-[#ed7328]">Customer Support</p>
-          <h1 className="font-display text-[48px] sm:text-[58px] text-[#234386] leading-none mt-1">
+          <h1 className="font-display text-[32px] sm:text-[48px] text-[#1f2937] leading-tight mt-1">
             Contact Lucky Chicken
           </h1>
           <p className="font-script text-[28px] text-[#234386]/80 mt-2">

@@ -142,7 +142,7 @@ export function AccountPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="eyebrow-label text-[#ed7328]">Customer Account</p>
-            <h1 className="font-display text-[48px] text-[#234386] leading-none mt-1">
+            <h1 className="font-display text-[30px] sm:text-[42px] text-[#1f2937] leading-tight mt-1">
               Hello, {user.name}
             </h1>
           </div>
