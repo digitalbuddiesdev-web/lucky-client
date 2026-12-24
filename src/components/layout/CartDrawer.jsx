@@ -187,28 +187,30 @@ export function CartDrawer() {
                           </div>
                         )}
 
-                        {/* Pill Stepper */}
-                        <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                            className="px-2.5 py-1 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
-                            aria-label="Decrease quantity"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </button>
-                          <span className="w-7 text-center text-[12px] font-bold text-[#1f2937]">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                            className="px-2.5 py-1 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
-                            aria-label="Increase quantity"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
-                        </div>
+                        {/* Pill Stepper (only for Dressed Chicken — Live Birds use direct KG weight) */}
+                        {!item.isLiveBird && (
+                          <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.key, item.quantity - 1)}
+                              className="px-2.5 py-1 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
+                              aria-label="Decrease quantity"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="w-7 text-center text-[12px] font-bold text-[#1f2937]">
+                              {item.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(item.key, item.quantity + 1)}
+                              className="px-2.5 py-1 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 

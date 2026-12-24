@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Plus, Scale, ChevronDown, X, Check, Heart } from 'lucide-react';
 import {
   isLiveBirdProduct,
-  LIVE_BIRD_WEIGHT_RANGES,
   PREP_STYLE_OPTIONS,
 } from '../../lib/constants';
 import { calculatePrice, formatINR, formatWeight } from '../../lib/format';
@@ -40,31 +39,39 @@ export function ProductCard({ product }) {
   const [useCustom, setUseCustom] = useState(false);
   const [customGrams, setCustomGrams] = useState(defaultWeight);
 
-  // Live Bird average weight range state (800g-1kg up to 1.8kg-2kg)
-  const [selectedRange, setSelectedRange] = useState(LIVE_BIRD_WEIGHT_RANGES[3]); // 1.4 - 1.6 KG default
+  // Live Bird weight input state (user enters KG; final weight & amount set by Chicken Corner)
+  const [liveKg, setLiveKg] = useState('');
+  const parsedLiveKg = Number(liveKg);
+  const isLiveKgValid =
+    String(liveKg).trim() !== '' &&
+    Number.isFinite(parsedLiveKg) &&
+    parsedLiveKg >= 0.5 &&
+    parsedLiveKg <= 15;
 
   const [selectedPrep, setSelectedPrep] = useState('');
   const [overlayOpen, setOverlayOpen] = useState(false);
 
   const activeGrams = isLiveBird
-    ? selectedRange.grams
+    ? isLiveKgValid
+      ? Math.round(parsedLiveKg * 1000)
+      : 0
     : useCustom
       ? Number(customGrams)
       : selectedWeight;
 
   const minCustom = product.minCustomWeightGrams || 250;
   const maxCustom = product.maxCustomWeightGrams || 10000;
-  const isCustomValid =
-    isLiveBird ||
-    !useCustom ||
-    (Number.isFinite(activeGrams) &&
-      Number.isInteger(activeGrams) &&
-      activeGrams >= minCustom &&
-      activeGrams <= maxCustom);
+  const isCustomValid = isLiveBird
+    ? isLiveKgValid
+    : !useCustom ||
+      (Number.isFinite(activeGrams) &&
+        Number.isInteger(activeGrams) &&
+        activeGrams >= minCustom &&
+        activeGrams <= maxCustom);
 
   const totalPrice = useMemo(
-    () => (isCustomValid ? calculatePrice(product.pricePerKg, activeGrams) : 0),
-    [product.pricePerKg, activeGrams, isCustomValid]
+    () => (!isLiveBird && isCustomValid ? calculatePrice(product.pricePerKg, activeGrams) : 0),
+    [isLiveBird, product.pricePerKg, activeGrams, isCustomValid]
   );
 
   const handleToggleFav = (e) => {
@@ -78,6 +85,10 @@ export function ProductCard({ product }) {
 
   const commitAdd = (prepChoice) => {
     const choice = prepChoice || selectedPrep;
+    if (isLiveBird && !isLiveKgValid) {
+      showToast('Please enter your required Weight in KG (between 0.5 and 15 KG).', 'error');
+      return;
+    }
     if (!choice) {
       showToast(
         'Please select Chamdi nikal ke ( Without Skin) or bhunj ke chicken ( Roasted Chicken).',
@@ -85,27 +96,27 @@ export function ProductCard({ product }) {
       );
       return;
     }
-    if (!isCustomValid) {
+    if (!isLiveBird && !isCustomValid) {
       showToast(`Custom weight must be between ${minCustom}g and ${maxCustom}g.`, 'error');
       return;
     }
     setSelectedPrep(choice);
     const meta = isLiveBird
       ? {
-          weightRangeLabel: selectedRange.label,
-          expectedDressedLabel: selectedRange.dressedYield,
+          weightRangeLabel: `${parsedLiveKg} KG`,
+          expectedDressedLabel: '',
         }
       : {};
     addItem(product, activeGrams, 1, choice, meta);
     showToast(
-      `Added ${product.name} (${isLiveBird ? selectedRange.label : formatWeight(activeGrams)} · ${choice}) to cart.`
+      `Added ${product.name} (${isLiveBird ? `${parsedLiveKg} KG` : formatWeight(activeGrams)} · ${choice}) to cart.`
     );
     setOverlayOpen(false);
   };
 
   const handleAddClick = () => {
     if (!product.isAvailable) return;
-    if (!selectedPrep) {
+    if ((isLiveBird && !isLiveKgValid) || !selectedPrep) {
       setOverlayOpen(true);
       return;
     }
@@ -177,17 +188,32 @@ export function ProductCard({ product }) {
               </h3>
             </Link>
             <p className="mt-0.5 text-[11.5px] text-gray-500 line-clamp-1">
-              {isLiveBird ? selectedRange.dressedYield : product.shortDescription || 'Fresh cut'}
+              {isLiveBird
+                ? 'Live Bird · Amount set by Chicken Corner'
+                : product.shortDescription || 'Fresh cut'}
             </p>
           </div>
 
           <div className="text-right shrink-0">
-            <span className="block text-[19px] font-extrabold leading-none text-[#DC0000]">
-              {formatINR(totalPrice)}
-            </span>
-            <span className="mt-1 block text-[10px] font-semibold text-[#1E8E3E]">
-              {isLiveBird ? 'Approx.' : 'Net Wt.'}
-            </span>
+            {isLiveBird ? (
+              <>
+                <span className="inline-block rounded-full bg-[#FFF0EA] border border-[#f5d8cc] px-2.5 py-1 text-[10.5px] font-extrabold text-[#DC0000]">
+                  2-Min Quote
+                </span>
+                <span className="mt-1 block text-[10px] font-semibold text-[#1E8E3E]">
+                  By Corner
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="block text-[19px] font-extrabold leading-none text-[#DC0000]">
+                  {formatINR(totalPrice)}
+                </span>
+                <span className="mt-1 block text-[10px] font-semibold text-[#1E8E3E]">
+                  Net Wt.
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -201,7 +227,9 @@ export function ProductCard({ product }) {
             <Scale className="h-3.5 w-3.5 text-[#DC0000]" />
             <span>
               {isLiveBird
-                ? selectedRange.label
+                ? isLiveKgValid
+                  ? `${parsedLiveKg} KG`
+                  : 'Enter Weight (KG)'
                 : useCustom && isCustomValid
                   ? formatWeight(activeGrams)
                   : formatWeight(selectedWeight)}
@@ -211,7 +239,7 @@ export function ProductCard({ product }) {
 
           <button
             type="button"
-            disabled={!product.isAvailable || !isCustomValid}
+            disabled={!product.isAvailable || (!isLiveBird && !isCustomValid)}
             onClick={handleAddClick}
             className="inline-flex items-center gap-1 rounded-full bg-[#EE3E42] px-5 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#DC0000] active:scale-95 transition-all duration-150 cursor-pointer whitespace-nowrap disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
@@ -257,45 +285,40 @@ export function ProductCard({ product }) {
               </button>
             </div>
 
-            {/* Step 1: Weight Range (Live Bird) OR Net Weight (Dressed) */}
+            {/* Step 1: Weight Input (Live Bird) OR Net Weight (Dressed) */}
             <div className="mt-2">
               <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1.5">
                 {isLiveBird
-                  ? `1. Avg. Live Weight (${formatINR(totalPrice)})`
+                  ? '1. Enter Weight (KG) *'
                   : `1. Net Weight (${formatINR(totalPrice)})`}
               </p>
 
               {isLiveBird ? (
-                <>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {LIVE_BIRD_WEIGHT_RANGES.map((r) => {
-                      const active = selectedRange.id === r.id;
-                      return (
-                        <button
-                          key={r.id}
-                          type="button"
-                          onClick={() => setSelectedRange(r)}
-                          className={`rounded-[10px] px-2 py-1.5 text-left border transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#DC0000] border-[#DC0000] text-white'
-                              : 'bg-white border-gray-200 text-gray-700 hover:border-[#EE3E42]'
-                          }`}
-                        >
-                          <span className="block text-[11px] font-extrabold leading-tight">
-                            {r.label}
-                          </span>
-                          <span
-                            className={`block text-[9px] leading-tight mt-0.5 ${
-                              active ? 'text-white/85' : 'text-[#1E8E3E]'
-                            }`}
-                          >
-                            {r.dressedYield}
-                          </span>
-                        </button>
-                      );
-                    })}
+                <div className="rounded-[12px] border border-[#f5d8cc] bg-[#FFF8F5] p-2.5">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      min="0.5"
+                      max="15"
+                      step="0.1"
+                      inputMode="decimal"
+                      value={liveKg}
+                      onChange={(e) => setLiveKg(e.target.value)}
+                      placeholder="e.g. 1.5"
+                      className="w-full rounded-[10px] border border-[#f5cfc0] bg-white px-3 py-2 text-[13px] font-bold text-[#1f2937] outline-none focus:border-[#DC0000]"
+                    />
+                    <span className="shrink-0 text-[12px] font-extrabold text-[#1f2937]">KG</span>
                   </div>
-                </>
+                  <p className="mt-1.5 text-[10.5px] text-gray-600 leading-snug">
+                    {String(liveKg).trim() !== '' && !isLiveKgValid ? (
+                      <span className="font-semibold text-[#DC0000]">
+                        Enter weight between 0.5 and 15 KG.
+                      </span>
+                    ) : (
+                      'Final weight & amount will be provided by Chicken Corner.'
+                    )}
+                  </p>
+                </div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {weightOptions.slice(0, 5).map((g) => {
@@ -391,7 +414,15 @@ export function ProductCard({ product }) {
             onClick={() => commitAdd(selectedPrep)}
             className="mt-2.5 w-full rounded-full bg-[#EE3E42] py-2 text-[12px] font-bold text-white shadow-sm hover:bg-[#DC0000] transition-colors cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
-            {selectedPrep ? `ADD TO CART · ${formatINR(totalPrice)}` : 'Select Preparation Style'}
+            {isLiveBird
+              ? !isLiveKgValid
+                ? 'Enter Weight (KG)'
+                : !selectedPrep
+                  ? 'Select Preparation Style'
+                  : `ADD TO CART · ${parsedLiveKg} KG`
+              : selectedPrep
+                ? `ADD TO CART · ${formatINR(totalPrice)}`
+                : 'Select Preparation Style'}
           </button>
         </div>
       )}

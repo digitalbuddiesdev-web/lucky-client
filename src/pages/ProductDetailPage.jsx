@@ -134,11 +134,12 @@ export function ProductDetailPage() {
           expectedDressedLabel: '',
         }
       : {};
-    addItem(product, activeGrams, quantity, selectedPrep, meta);
+    const qtyToAdd = isLiveBird ? 1 : quantity;
+    addItem(product, activeGrams, qtyToAdd, selectedPrep, meta);
     showToast(
-      `Added ${quantity} × ${product.name} (${
-        isLiveBird ? `${parsedLiveKg} KG` : formatWeight(activeGrams)
-      } · ${selectedPrep}) to cart.`
+      isLiveBird
+        ? `Added ${product.name} (${parsedLiveKg} KG · ${selectedPrep}) to cart.`
+        : `Added ${quantity} × ${product.name} (${formatWeight(activeGrams)} · ${selectedPrep}) to cart.`
     );
   };
 
@@ -479,35 +480,37 @@ export function ProductDetailPage() {
               )}
 
               <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-[12px] font-bold text-gray-500">Packs</span>
-                  <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="w-8 text-center text-sm font-extrabold text-[#1f2937]">
-                      {quantity}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity((q) => Math.min(25, q + 1))}
-                      className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
+                {!isLiveBird && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-[12px] font-bold text-gray-500">Packs</span>
+                    <div className="inline-flex items-center rounded-full border border-[#EE3E42] bg-white overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="w-8 text-center text-sm font-extrabold text-[#1f2937]">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.min(25, q + 1))}
+                        className="px-3 py-1.5 text-[#EE3E42] hover:bg-[#FFF0EA] cursor-pointer"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {isLiveBird ? (
-                  <div className="text-right">
-                    <span className="block text-[11px] font-bold text-gray-500">
+                  <div className="w-full flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-bold text-gray-500">
                       Amount Provided By
                     </span>
-                    <span className="block text-[15px] font-extrabold text-[#DC0000] leading-tight">
+                    <span className="text-[14px] font-extrabold text-[#DC0000] leading-tight">
                       Chicken Corner (2-Min Quote)
                     </span>
                   </div>

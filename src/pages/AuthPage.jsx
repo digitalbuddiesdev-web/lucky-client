@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Lock, ShoppingBag } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { Button } from '../components/ui/Button';
 import { GoogleSignInButton } from '../components/auth/GoogleSignInButton';
 
 function getSafeRedirect(raw) {
-  if (!raw || typeof raw !== 'string') return '/account';
+  if (!raw || typeof raw !== 'string') return '/';
   if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-  return '/account';
+  return '/';
 }
 
 export function AuthPage() {
@@ -23,14 +23,37 @@ export function AuthPage() {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', mobile: '', password: '' });
   const [loading, setLoading] = useState(false);
+  const [loadingText, setLoadingText] = useState('Signing you in...');
+  const [redirectingUser, setRedirectingUser] = useState(null);
+  const signingInRef = useRef(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
+  const triggerRedirectAnimation = (loggedIn, toastMsg) => {
+    showToast(toastMsg);
+    setRedirectingUser({
+      name: loggedIn?.name || 'Guest',
+      avatar: loggedIn?.avatar || '',
+    });
+    redirectTimerRef.current = setTimeout(() => {
+      navigate(redirectTo, { replace: true });
+    }, 1300);
+  };
 
   const handleGoogleCredential = async (credential) => {
+    signingInRef.current = true;
+    setLoadingText('Verifying your Google account...');
     setLoading(true);
     try {
       const loggedIn = await googleLogin(credential);
-      showToast(`Welcome, ${loggedIn.name}!`);
-      navigate(redirectTo, { replace: true });
+      triggerRedirectAnimation(loggedIn, `Welcome, ${loggedIn.name}!`);
     } catch (err) {
+      signingInRef.current = false;
       showToast(err.message || 'Google Sign-In failed.', 'error');
     } finally {
       setLoading(false);
@@ -38,10 +61,10 @@ export function AuthPage() {
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && !signingInRef.current && !redirectingUser) {
       navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate, redirectTo]);
+  }, [user, redirectingUser, navigate, redirectTo]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,25 +75,89 @@ export function AuthPage() {
         return;
       }
     }
+    signingInRef.current = true;
+    setLoadingText(mode === 'login' ? 'Signing you in...' : 'Creating your account...');
     setLoading(true);
     try {
       const loggedIn =
         mode === 'login'
           ? await login(form.email, form.password)
           : await register(form);
-      showToast(
+      triggerRedirectAnimation(
+        loggedIn,
         mode === 'login' ? `Welcome back, ${loggedIn.name}!` : 'Account created successfully!'
       );
-      navigate(redirectTo, { replace: true });
     } catch (err) {
+      signingInRef.current = false;
       showToast(err.message, 'error');
     } finally {
       setLoading(false);
     }
   };
 
+  const showOverlay = loading || Boolean(redirectingUser);
+
   return (
-    <div className="bg-peach-dots min-h-[78vh] flex items-center justify-center py-12 px-4">
+    <div className="bg-peach-dots min-h-[78vh] flex items-center justify-center py-12 px-4 relative">
+      {/* Full-Screen Login & Home Redirect Loading Animation */}
+      {showOverlay && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#FFF0EA]/95 backdrop-blur-md px-4 animate-fade-in"
+        >
+          <div className="w-full max-w-sm rounded-[26px] bg-white p-7 sm:p-8 border border-[#f5d8cc] shadow-[0_20px_50px_rgba(220,0,0,0.14)] text-center animate-scale-in">
+            <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center">
+              <span
+                className={`absolute inset-0 rounded-full animate-ping opacity-20 ${
+                  redirectingUser ? 'bg-[#1E8E3E]' : 'bg-[#DC0000]'
+                }`}
+              />
+              <span
+                className={`absolute inset-1 rounded-full border-4 border-t-transparent animate-spin ${
+                  redirectingUser ? 'border-[#1E8E3E]/40' : 'border-[#DC0000]'
+                }`}
+              />
+              <div
+                className={`relative flex h-14 w-14 items-center justify-center rounded-full shadow-sm ${
+                  redirectingUser
+                    ? 'bg-[#dcf5e8] text-[#1E8E3E]'
+                    : 'bg-[#FFF0EA] text-[#DC0000]'
+                }`}
+              >
+                {redirectingUser ? (
+                  <CheckCircle2 className="h-8 w-8" strokeWidth={2.5} />
+                ) : (
+                  <Loader2 className="h-7 w-7 animate-spin" />
+                )}
+              </div>
+            </div>
+
+            <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+              Lucky Chicken
+            </p>
+            <h2 className="font-display text-[22px] sm:text-[24px] text-[#1f2937] mt-1">
+              {redirectingUser ? `Welcome, ${redirectingUser.name}!` : loadingText}
+            </h2>
+            <p className="text-xs text-gray-500 mt-1.5">
+              {redirectingUser
+                ? isFromCheckout
+                  ? 'Taking you to Checkout...'
+                  : 'Taking you to Home page...'
+                : 'Please wait a moment while we prepare your fresh cuts.'}
+            </p>
+
+            {/* Smooth Progress Bar */}
+            <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[#FFF0EA]">
+              {redirectingUser ? (
+                <div className="h-full rounded-full bg-gradient-to-r from-[#DC0000] to-[#1E8E3E] animate-login-progress" />
+              ) : (
+                <div className="h-full w-1/2 rounded-full bg-[#DC0000] animate-pulse" />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="w-full max-w-md rounded-[24px] bg-white p-7 sm:p-9 border border-[#f5d8cc] shadow-[0_14px_40px_rgba(220,0,0,0.08)]">
         <div className="text-center mb-6">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF0EA] text-[#DC0000]">
