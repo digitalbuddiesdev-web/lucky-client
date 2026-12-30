@@ -171,17 +171,19 @@ export function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow-label text-[#ed7328]">Catalog & Pricing</p>
-          <h2 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-            Products & Live Price/KG
+          <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+            Shop Menu &amp; Rates
+          </p>
+          <h2 className="text-[26px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+            Chicken Items &amp; Rates
           </h2>
-          <p className="text-xs text-black/60 mt-1">
-            Change any price per KG inline — updates reflect immediately across the entire website.
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            Add new chicken items, change per-KG price, or mark any item out of stock.
           </p>
         </div>
         <Button onClick={openNew} size="sm">
           <Plus className="h-4 w-4" />
-          Add New Product
+          Add Chicken Item
         </Button>
       </div>
 

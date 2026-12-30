@@ -18,13 +18,15 @@ import {
   MessageCircle,
   MapPin,
   PackageCheck,
+  Receipt,
 } from 'lucide-react';
 import { apiRequest } from '../../lib/api';
-import { formatDateTime } from '../../lib/format';
+import { formatDateTime, formatINR } from '../../lib/format';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/ui/Toast';
 import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/shop/StatusBadge';
+import { OrderBillModal } from '../../components/shop/OrderBillModal';
 
 function CountdownPill({ expiresAt }) {
   const [remainingMs, setRemainingMs] = useState(() =>
@@ -70,6 +72,7 @@ const CRM_STAGES = [
   { id: 'preparing', label: 'Preparing Your Order', color: 'bg-orange-600' },
   { id: 'outForDelivery', label: 'Out for Delivery', color: 'bg-indigo-600' },
   { id: 'delivered', label: 'Delivered', color: 'bg-[#1E8E3E]' },
+  { id: 'billing', label: 'Generated Bills', color: 'bg-[#111827]' },
 ];
 
 export function CornerDashboardPage() {
@@ -101,6 +104,7 @@ export function CornerDashboardPage() {
   const [busyId, setBusyId] = useState(null);
   const [tab, setTab] = useState('pending');
   const [search, setSearch] = useState('');
+  const [billModal, setBillModal] = useState({ open: false, order: null, animate: false });
 
   const fetchOrders = useCallback(
     async (silent = false) => {
@@ -145,17 +149,25 @@ export function CornerDashboardPage() {
     [search]
   );
 
-  const stageMap = useMemo(
-    () => ({
+  const stageMap = useMemo(() => {
+    const billedAll = [
+      ...(data.awaitingCustomer || []),
+      ...(data.orderConfirmed || []),
+      ...(data.preparing || []),
+      ...(data.outForDelivery || []),
+      ...(data.delivered || []),
+    ].filter((o) => o.cornerQuote?.amount > 0);
+
+    return {
       pending: filterList(data.pendingApproval),
       awaiting: filterList(data.awaitingCustomer),
       confirmed: filterList(data.orderConfirmed),
       preparing: filterList(data.preparing),
       outForDelivery: filterList(data.outForDelivery),
       delivered: filterList(data.delivered),
-    }),
-    [data, filterList]
-  );
+      billing: filterList(billedAll),
+    };
+  }, [data, filterList]);
 
   if (cornerLoading) {
     return (
@@ -219,7 +231,7 @@ export function CornerDashboardPage() {
 
     setBusyId(order._id);
     try {
-      await apiRequest(`/api/corner/orders/${order._id}/quote`, {
+      const res = await apiRequest(`/api/corner/orders/${order._id}/quote`, {
         method: 'POST',
         body: {
           totalWeight: draft.totalWeight.trim(),
@@ -227,7 +239,8 @@ export function CornerDashboardPage() {
           amount: Number(draft.amount),
         },
       });
-      showToast(`Quote sent to customer for ${order.orderId}!`);
+      showToast(`Quote approved & bill generated for ${order.orderId}!`);
+      setBillModal({ open: true, order: res.order, animate: true });
       await fetchOrders(true);
     } catch (err) {
       showToast(err.message, 'error');
@@ -535,8 +548,8 @@ export function CornerDashboardPage() {
                         disabled={busyId === order._id}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1E8E3E] hover:bg-[#157a33] py-2.5 px-4 text-xs font-extrabold text-white shadow-sm cursor-pointer disabled:opacity-50"
                       >
-                        <Send className="h-3.5 w-3.5" />
-                        {busyId === order._id ? 'Sending...' : 'Send Quote to Customer'}
+                        <Receipt className="h-3.5 w-3.5" />
+                        {busyId === order._id ? 'Generating Bill...' : 'Approve & Generate Bill'}
                       </button>
                       <button
                         type="button"
@@ -646,10 +659,21 @@ export function CornerDashboardPage() {
                       ))}
 
                       {order.cornerQuote?.totalWeight && (
-                        <p className="text-xs font-bold text-[#1E8E3E] px-1">
-                          Quote: Total {order.cornerQuote.totalWeight} · After Cut{' '}
-                          {order.cornerQuote.afterCutWeight}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-[#dcf5e8]/60 border border-green-200 px-3 py-2 text-xs">
+                          <span className="font-bold text-[#1E8E3E]">
+                            Weight: {order.cornerQuote.totalWeight} → After Cut{' '}
+                            {order.cornerQuote.afterCutWeight}
+                            {order.cornerQuote.amount ? ` · Bill ${formatINR(order.cornerQuote.amount)}` : ''}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setBillModal({ open: true, order, animate: false })}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#111827] hover:bg-black px-2.5 py-1 text-[10.5px] font-extrabold text-white cursor-pointer"
+                          >
+                            <Receipt className="h-3 w-3" />
+                            View / Print Bill
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -745,6 +769,16 @@ export function CornerDashboardPage() {
                         </span>
                       </div>
                     )}
+                    {tab === 'billing' && (
+                      <button
+                        type="button"
+                        onClick={() => setBillModal({ open: true, order, animate: true })}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#111827] hover:bg-black py-2.5 px-4 text-xs font-extrabold text-white cursor-pointer"
+                      >
+                        <Receipt className="h-4 w-4" />
+                        Open / Print Generated Bill ({formatINR(order.cornerQuote?.amount || 0)})
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -752,6 +786,13 @@ export function CornerDashboardPage() {
           </div>
         )}
       </main>
+
+      <OrderBillModal
+        open={billModal.open}
+        order={billModal.order}
+        animate={billModal.animate}
+        onClose={() => setBillModal({ open: false, order: null, animate: false })}
+      />
     </div>
   );
 }

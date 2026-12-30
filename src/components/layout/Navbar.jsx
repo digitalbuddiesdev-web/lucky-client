@@ -69,56 +69,57 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full bg-[#FFF0EA]/98 backdrop-blur-md border-b border-[#f5d8cc]/80 transition-shadow duration-200 ${
+        className={`sticky top-0 z-40 w-full bg-[#EB3A42] text-white transition-shadow duration-200 ${
           isScrolled
-            ? 'shadow-[0_6px_22px_rgba(0,0,0,0.09)]'
-            : 'shadow-[0_2px_12px_rgba(0,0,0,0.03)]'
+            ? 'shadow-[0_8px_24px_rgba(220,0,0,0.22)]'
+            : 'shadow-[0_2px_12px_rgba(220,0,0,0.12)]'
         }`}
       >
-        {/* Main Header Row — ABIS Pro Inspired Spacious Layout */}
+        {/* Main Header Row — ABIS Pro Coral-Red Sticky Header (collapses Row 1 on mobile scroll) */}
         <div
-          className={`mx-auto flex max-w-[1280px] items-center justify-between gap-2 sm:gap-5 lg:gap-7 px-3 sm:px-6 transition-all duration-200 ${
-            isScrolled ? 'h-[62px] sm:h-[72px]' : 'h-[68px] sm:h-[84px]'
+          className={`mx-auto flex max-w-[1280px] items-center justify-between gap-2 sm:gap-5 lg:gap-6 px-3 sm:px-6 transition-all duration-200 ${
+            isScrolled
+              ? 'max-md:h-0 max-md:overflow-hidden max-md:opacity-0 md:h-[72px]'
+              : 'h-[66px] sm:h-[82px]'
           }`}
         >
           {/* Left Group: Iconic Oval Logo + Clean Location Selector */}
-          <div className="flex items-center gap-1.5 sm:gap-5 min-w-0 shrink">
-            {/* Iconic Vertical Oval Emblem Logo */}
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 shrink">
             <Link
               to="/"
               className="flex flex-col items-center shrink-0 group"
               onClick={() => setMobileOpen(false)}
             >
-              <div className="relative flex flex-col items-center justify-center rounded-[50%] bg-[#DC0000] px-2.5 sm:px-3.5 py-1.5 border-[2px] border-[#f4c553] shadow-[0_3px_10px_rgba(220,0,0,0.22)] group-hover:scale-[1.03] transition-transform duration-150">
-                <span className="rounded-full bg-[#1E8E3E] px-2 py-[1px] text-[7px] font-extrabold uppercase tracking-[0.14em] text-white leading-none">
+              <div className="relative flex flex-col items-center justify-center rounded-[50%] bg-white px-2.5 sm:px-3.5 py-1.5 border-[2px] border-[#f4c553] shadow-sm group-hover:scale-[1.03] transition-transform duration-150">
+                <span className="rounded-full bg-[#1E8E3E] px-2 py-[1px] text-[6.5px] font-extrabold uppercase tracking-[0.14em] text-white leading-none">
                   FRESH
                 </span>
-                <span className="mt-0.5 font-display text-[12px] sm:text-[14px] font-black tracking-tight text-white leading-none">
+                <span className="mt-0.5 font-display text-[12px] sm:text-[14px] font-black tracking-tight text-[#DC0000] leading-none">
                   LUCKY
                 </span>
-                <span className="text-[7px] sm:text-[7.5px] font-bold uppercase tracking-[0.12em] text-[#ffe9b3] leading-none mt-[1px]">
+                <span className="text-[7px] sm:text-[7.5px] font-extrabold uppercase tracking-[0.12em] text-[#1f2937] leading-none mt-[1px]">
                   CHICKEN
                 </span>
               </div>
-              <span className="mt-0.5 text-[7px] font-extrabold uppercase tracking-[0.1em] text-[#DC0000] leading-none hidden sm:block">
-                FRESHNESS, GUARANTEED
+              <span className="mt-0.5 text-[7px] font-extrabold uppercase tracking-[0.1em] text-white/90 leading-none hidden sm:block">
+                GOODNESS, GUARANTEED
               </span>
             </Link>
 
-            {/* Open Location Trigger (Clean Typography on Peach) */}
+            {/* Open Location Trigger */}
             <button
               type="button"
               onClick={() => setLocModalOpen(true)}
-              className="flex items-center gap-1 sm:gap-1.5 text-left rounded-[12px] px-1.5 sm:px-2 py-1.5 hover:bg-white/60 transition-colors cursor-pointer min-w-0 max-w-[125px] sm:max-w-[190px]"
+              className="flex items-center gap-1 sm:gap-1.5 text-left rounded-[12px] px-2 py-1.5 hover:bg-white/15 transition-colors cursor-pointer min-w-0 max-w-[140px] sm:max-w-[200px]"
             >
-              <MapPin className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-[#7c2d12] fill-[#7c2d12]/15 shrink-0" />
+              <MapPin className="h-4 w-4 sm:h-4.5 sm:w-4.5 text-white shrink-0" />
               <div className="leading-tight min-w-0">
-                <span className="flex items-center gap-0.5 text-[12.5px] sm:text-[14px] font-extrabold text-[#5c2018] truncate">
+                <span className="flex items-center gap-0.5 text-[12.5px] sm:text-[14px] font-extrabold text-white truncate">
                   Nagpur
-                  <ChevronDown className="h-3.5 w-3.5 text-[#7c2d12] shrink-0" />
+                  <ChevronDown className="h-3.5 w-3.5 text-white/85 shrink-0" />
                 </span>
-                <span className="block text-[10px] sm:text-[10.5px] font-medium text-[#8c5a4c] truncate">
-                  {savedPincode ? `PIN ${savedPincode}` : 'Nagpur, MH'}
+                <span className="block text-[10px] sm:text-[10.5px] font-medium text-white/85 truncate">
+                  {savedPincode ? `PIN ${savedPincode}` : 'Nagpur, Maharashtra'}
                 </span>
               </div>
             </button>
@@ -132,18 +133,15 @@ export function Navbar() {
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search for the right cut"
-              className="w-full rounded-full border border-[#e8d5cc] bg-white pl-11 pr-14 py-2.5 text-[13.5px] text-[#1f2937] placeholder:text-gray-400 shadow-[0_2px_8px_rgba(0,0,0,0.03)] outline-none focus:border-[#EE3E42] focus:shadow-[0_0_0_3px_rgba(238,62,66,0.1)] transition-all"
+              className="w-full rounded-full border border-white/80 bg-white pl-11 pr-12 py-2.5 text-[13.5px] text-[#1f2937] placeholder:text-gray-400 shadow-sm outline-none focus:ring-2 focus:ring-white/40 transition-all"
             />
-            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">
-              <span className="h-5 w-[1px] bg-gray-200 mr-2" aria-hidden="true" />
-              <button
-                type="submit"
-                aria-label="Search products"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-[#FFF0EA] hover:text-[#DC0000] transition-colors cursor-pointer"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            </div>
+            <button
+              type="submit"
+              aria-label="Search products"
+              className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 hover:bg-[#FFF0EA] hover:text-[#DC0000] transition-colors cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+            </button>
           </form>
 
           {/* Right: Stacked Icon + Label Navigation Items (ABIS Pro Style) */}
@@ -157,24 +155,18 @@ export function Navbar() {
                 <span
                   className={`relative flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors ${
                     isFavActive || favouritesCount > 0
-                      ? 'text-[#DC0000]'
-                      : 'text-[#4b5563] group-hover:text-[#DC0000]'
+                      ? 'text-[#ffe082]'
+                      : 'text-white/95 group-hover:text-white'
                   }`}
                 >
                   <Heart className="h-5.5 w-5.5 fill-current" />
                   {favouritesCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC0000] text-white text-[9px] font-extrabold px-1 shadow-xs">
+                    <span className="absolute -top-1.5 -right-2 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#1f2937] text-white text-[9px] font-extrabold px-1 shadow-xs">
                       {favouritesCount}
                     </span>
                   )}
                 </span>
-                <span
-                  className={`text-[11px] font-bold leading-none ${
-                    isFavActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#374151] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="text-[11px] font-bold leading-none text-white">
                   Favourites
                 </span>
               </NavLink>
@@ -193,19 +185,13 @@ export function Navbar() {
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors ${
                       isShopActive || catMenuOpen
-                        ? 'bg-[#EE3E42] text-white shadow-xs'
-                        : 'bg-[#fde1d6] text-[#DC0000] group-hover:bg-[#EE3E42] group-hover:text-white'
+                        ? 'bg-white text-[#DC0000] shadow-xs'
+                        : 'bg-white/20 text-white group-hover:bg-white group-hover:text-[#DC0000]'
                     }`}
                   >
                     <LayoutGrid className="h-4.5 w-4.5" />
                   </span>
-                  <span
-                    className={`text-[11px] font-bold leading-none ${
-                      isShopActive || catMenuOpen
-                        ? 'text-[#DC0000]'
-                        : 'text-[#374151] group-hover:text-[#DC0000]'
-                    }`}
-                  >
+                  <span className="text-[11px] font-bold leading-none text-white">
                     Category
                   </span>
                 </button>
@@ -249,24 +235,12 @@ export function Navbar() {
               {/* Order Tracker */}
               <NavLink
                 to="/track-order"
-                className="group flex flex-col items-center gap-1 min-w-[54px] transition-colors"
+                className="group flex flex-col items-center gap-1 min-w-[50px] transition-colors"
               >
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors ${
-                    isTrackActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#4b5563] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] text-white/95 group-hover:text-white">
                   <Truck className="h-5.5 w-5.5" />
                 </span>
-                <span
-                  className={`text-[11px] font-bold leading-none ${
-                    isTrackActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#374151] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="text-[11px] font-bold leading-none text-white">
                   Track
                 </span>
               </NavLink>
@@ -276,54 +250,23 @@ export function Navbar() {
                 to="/bulk-order"
                 className="group flex flex-col items-center gap-1 min-w-[58px] transition-colors"
               >
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors ${
-                    isBulkActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#4b5563] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] text-white/95 group-hover:text-white">
                   <ChefHat className="h-5.5 w-5.5" />
                 </span>
-                <span
-                  className={`text-[11px] font-bold leading-none whitespace-nowrap ${
-                    isBulkActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#374151] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="text-[11px] font-bold leading-none whitespace-nowrap text-white">
                   Bulk Order
                 </span>
               </NavLink>
 
               {/* Help / Contact */}
               <NavLink
-                to="/bulk-order"
-                onClick={() => setMobileOpen(false)}
-                className="py-3 flex items-center gap-2.5 text-sm font-bold text-[#1f2937] hover:text-[#DC0000]"
-              >
-
-              </NavLink>
-              <NavLink
                 to="/contact"
-                className="group flex flex-col items-center gap-1 min-w-[46px] transition-colors"
+                className="group flex flex-col items-center gap-1 min-w-[44px] transition-colors"
               >
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-[8px] transition-colors ${
-                    isContactActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#4b5563] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="flex h-7 w-7 items-center justify-center rounded-[8px] text-white/95 group-hover:text-white">
                   <PhoneCall className="h-5 w-5" />
                 </span>
-                <span
-                  className={`text-[11px] font-bold leading-none ${
-                    isContactActive
-                      ? 'text-[#DC0000]'
-                      : 'text-[#374151] group-hover:text-[#DC0000]'
-                  }`}
-                >
+                <span className="text-[11px] font-bold leading-none text-white">
                   Help
                 </span>
               </NavLink>
@@ -334,54 +277,48 @@ export function Navbar() {
                   to="/admin"
                   className="group flex flex-col items-center gap-1 min-w-[48px] transition-colors"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#DC0000] text-white shadow-xs">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-[8px] bg-[#111827] text-white shadow-xs">
                     <ShieldCheck className="h-4.5 w-4.5" />
                   </span>
-                  <span className="text-[11px] font-bold text-[#DC0000] leading-none">
+                  <span className="text-[11px] font-bold text-white leading-none">
                     Admin
                   </span>
                 </NavLink>
               )}
             </nav>
 
-            {/* Cart Icon + Live Badge (Stacked on Desktop, Pill on Small) */}
+            {/* Cart Icon + Live Badge */}
             <button
               type="button"
               onClick={() => setIsOpen(true)}
               aria-label="Open shopping cart"
-              className="group relative flex flex-col items-center gap-1 min-w-[48px] cursor-pointer"
+              className="group relative flex flex-col items-center gap-1 min-w-[44px] cursor-pointer"
             >
-              <span
-                className={`relative flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-full sm:rounded-[8px] transition-colors ${
-                  totalCount > 0
-                    ? 'text-[#DC0000]'
-                    : 'text-[#4b5563] group-hover:text-[#DC0000]'
-                }`}
-              >
+              <span className="relative flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-full sm:rounded-[8px] text-white">
                 <ShoppingCart className="h-5.5 w-5.5" />
                 {totalCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#DC0000] text-white text-[9.5px] font-extrabold px-1 shadow-xs">
+                  <span className="absolute -top-1.5 -right-2 inline-flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#1f2937] text-white text-[9.5px] font-extrabold px-1 shadow-xs">
                     {totalCount}
                   </span>
                 )}
               </span>
-              <span className="hidden sm:block text-[11px] font-bold text-[#374151] group-hover:text-[#DC0000] leading-none whitespace-nowrap">
+              <span className="hidden sm:block text-[11px] font-bold text-white leading-none whitespace-nowrap">
                 {totalCount > 0 ? (hasLiveBird ? `Cart (${totalCount})` : `₹${Math.round(subtotal)}`) : 'Cart'}
               </span>
             </button>
 
-            {/* Circular Profile / Login Button (Desktop/Tablet; Mobile uses bottom nav Profile) */}
+            {/* Circular Profile / Login Button */}
             <Link
               to={user ? '/account' : '/auth'}
               title={user ? `My Account (${user.name})` : 'Login / Register'}
               aria-label={user ? 'My Account' : 'Login'}
               className="hidden sm:flex group flex-col items-center gap-0.5 shrink-0"
             >
-              <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white border-[1.5px] border-[#9a4b38] text-[#4b5563] shadow-xs group-hover:border-[#DC0000] group-hover:text-[#DC0000] group-hover:scale-105 transition-all">
+              <span className="inline-flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white text-[#DC0000] shadow-xs group-hover:scale-105 transition-all">
                 <User className="h-5 w-5 fill-current" />
               </span>
               {user && (
-                <span className="hidden xl:block text-[10px] font-bold text-[#5c2018] max-w-[60px] truncate leading-none">
+                <span className="hidden xl:block text-[10px] font-bold text-white max-w-[60px] truncate leading-none">
                   {user.name.split(' ')[0]}
                 </span>
               )}
@@ -391,7 +328,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-white border border-[#e8c6b8] text-[#1f2937] cursor-pointer"
+              className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/15 border border-white/30 text-white cursor-pointer"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -399,18 +336,30 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Row 2: Pill Search Bar */}
-        <div className="md:hidden px-3 pb-3">
-          <form onSubmit={handleSearch} className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        {/* Mobile Row 2: Pill Search Bar + Favourites Heart (Stays Pinned on Scroll — ABIS Pro Pattern) */}
+        <div className="md:hidden px-3 py-2.5 flex items-center gap-2">
+          <form onSubmit={handleSearch} className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
             <input
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search for the right cut..."
-              className="w-full rounded-full border border-[#e8d5cc] bg-white pl-10 pr-4 py-2 text-[13px] shadow-xs outline-none focus:border-[#EE3E42]"
+              className="w-full rounded-full bg-white text-[#1f2937] placeholder:text-gray-400 pl-10 pr-4 py-2 text-[13px] shadow-xs outline-none"
             />
           </form>
+          <Link
+            to="/favourites"
+            aria-label="Favourites"
+            className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#DC0000] shadow-xs"
+          >
+            <Heart className="h-4.5 w-4.5 fill-[#DC0000]" />
+            {favouritesCount > 0 && (
+              <span className="absolute -top-1 -right-1 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#1f2937] text-white text-[9px] font-extrabold px-1">
+                {favouritesCount}
+              </span>
+            )}
+          </Link>
         </div>
 
         {/* Mobile Navigation Drawer */}
@@ -464,7 +413,8 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="py-3 flex items-center gap-2.5 text-sm font-bold text-[#1f2937] hover:text-[#DC0000]"
               >
-
+                <ChefHat className="h-4 w-4 text-[#DC0000]" />
+                Bulk Order (Party &amp; Hotel)
               </NavLink>
               <NavLink
                 to="/contact"

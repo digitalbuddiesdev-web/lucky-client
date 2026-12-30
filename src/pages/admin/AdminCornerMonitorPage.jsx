@@ -110,11 +110,14 @@ export function AdminCornerMonitorPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
-            Real-Time Counter Oversight · Full Financial Visibility
+            Shop Counter Live Watch
           </p>
-          <h2 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
-            Chicken Corner Live Feed
+          <h2 className="text-[26px] sm:text-[32px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+            Shop Counter Live Orders
           </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            See orders waiting at the shop counter right now. You can also approve or decline them directly from here.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">

@@ -27,13 +27,13 @@ import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 
 const NAV = [
-  { to: '/admin', end: true, icon: LayoutDashboard, label: 'Super Overview' },
-  { to: '/admin/corner-monitor', icon: Activity, label: 'Corner Live Feed' },
-  { to: '/admin/orders', icon: ClipboardList, label: 'Orders & Billing' },
-  { to: '/admin/products', icon: Drumstick, label: 'Products & Pricing' },
+  { to: '/admin', end: true, icon: LayoutDashboard, label: 'Home Summary' },
+  { to: '/admin/corner-monitor', icon: Activity, label: 'Shop Counter Live' },
+  { to: '/admin/orders', icon: ClipboardList, label: 'Customer Orders & Bills' },
+  { to: '/admin/products', icon: Drumstick, label: 'Chicken Items & Rates' },
   { to: '/admin/categories', icon: Tags, label: 'Categories' },
-  { to: '/admin/delivery', icon: Truck, label: 'Delivery & PINs' },
-  { to: '/admin/settings', icon: Settings, label: 'CRM & Settings' },
+  { to: '/admin/delivery', icon: Truck, label: 'Delivery Areas & PINs' },
+  { to: '/admin/settings', icon: Settings, label: 'Shop Info & Messages' },
 ];
 
 export function AdminLayout() {

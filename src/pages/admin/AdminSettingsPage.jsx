@@ -50,10 +50,15 @@ export function AdminSettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="eyebrow-label text-[#ed7328]">Business Configuration</p>
-        <h2 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-          Contact Info, Payments & Enquiries
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+          Shop Details
+        </p>
+        <h2 className="text-[26px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+          Shop Info &amp; Customer Messages
         </h2>
+        <p className="text-xs sm:text-sm text-gray-500 mt-1">
+          Update your phone number, WhatsApp, shop address, and reply to party or bulk messages.
+        </p>
       </div>
 
       <form

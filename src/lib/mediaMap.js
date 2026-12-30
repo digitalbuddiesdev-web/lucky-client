@@ -38,6 +38,31 @@ const MEDIA_RULES = [
     video: '/videos/broiler.mp4',
     isStudio: true,
   },
+  // Dressed Chicken cuts — clean ABIS Pro-style top-down white-board studio photography
+  {
+    match: ['boneless', 'breast', 'fillet', 'cube'],
+    image: '/images/dressed-boneless.jpg',
+    video: null,
+    isStudio: false,
+  },
+  {
+    match: ['leg', 'drumstick', 'tangdi', 'thigh'],
+    image: '/images/dressed-legs.jpg',
+    video: null,
+    isStudio: false,
+  },
+  {
+    match: ['wing', 'lollipop'],
+    image: '/images/dressed-wings-lollipop.jpg',
+    video: null,
+    isStudio: false,
+  },
+  {
+    match: ['dressed', 'curry', 'boiler'],
+    image: '/images/dressed-curry-cut.jpg',
+    video: null,
+    isStudio: false,
+  },
 ];
 
 /**

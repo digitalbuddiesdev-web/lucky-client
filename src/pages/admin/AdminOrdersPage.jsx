@@ -74,10 +74,15 @@ export function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="eyebrow-label text-[#ed7328]">Fulfillment Queue</p>
-        <h2 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-          Order Management
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+          Orders &amp; Bills
+        </p>
+        <h2 className="text-[26px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+          Customer Orders &amp; Bills
         </h2>
+        <p className="text-xs sm:text-sm text-gray-500 mt-1">
+          Find any order, check customer details &amp; bill amount, or change order status.
+        </p>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-white p-4 rounded-[8px] border border-black/10">

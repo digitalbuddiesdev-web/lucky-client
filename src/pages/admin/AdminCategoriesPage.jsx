@@ -68,10 +68,15 @@ export function AdminCategoriesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="eyebrow-label text-[#ed7328]">Organize Menu</p>
-        <h2 className="font-display text-[42px] text-[#234386] leading-none mt-1">
-          Product Categories
+        <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
+          Menu Groups
+        </p>
+        <h2 className="text-[26px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+          Categories
         </h2>
+        <p className="text-xs sm:text-sm text-gray-500 mt-1">
+          Add or remove chicken categories shown on your website.
+        </p>
       </div>
 
       <form

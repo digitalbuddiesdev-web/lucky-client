@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   ShieldCheck,
   ThermometerSnowflake,
   Scale,
@@ -50,6 +52,56 @@ const TESTIMONIALS = [
 const EXAMPLE_WEIGHTS = [250, 500, 750, 1000, 1500, 2000];
 const LIVE_BIRD_SLUGS = ['cockerel', 'hyderabadi', 'layer', 'broiler', 'parent', 'gavrani'];
 
+const HERO_SLIDES = [
+  {
+    id: 'fresh-cuts',
+    theme: 'red',
+    script: 'Your craving',
+    headline: 'FRESH CHICKEN, CUT YOUR WAY',
+    sub: 'Chamdi nikal ke (Without Skin) · bhunj ke chicken (Roasted)',
+    cta: 'Order Now',
+    to: '/shop',
+    secondaryCta: 'Track Order',
+    secondaryTo: '/track-order',
+    image: '/images/banner-fresh-cuts.png',
+    badge: '100% FRESH · CUT ON ORDER',
+  },
+  {
+    id: 'live-birds',
+    theme: 'peach',
+    script: 'Farm Fresh Daily',
+    headline: 'FRESH LIVE BIRDS, WEIGHED LIVE',
+    sub: 'Cockerel · Hyderabadi · Broiler · Layer · Gavrani — Enter exact KG weight',
+    cta: 'Explore Live Birds',
+    to: '/shop?type=live',
+    secondaryCta: null,
+    secondaryTo: null,
+    image: '/images/banner-live-birds.png',
+    badge: 'LIVE BIRD · 2-MIN SHOP CONFIRMATION',
+  },
+  {
+    id: 'bulk-orders',
+    theme: 'dark',
+    script: 'Party, Hotel & Catering',
+    headline: 'BULK CHICKEN ORDERS MADE EASY',
+    sub: 'Daily fresh supply for weddings, hotels & events · +91 90211 22131',
+    cta: 'Book Bulk Order',
+    to: '/bulk-order',
+    secondaryCta: null,
+    secondaryTo: null,
+    image: '/images/banner-bulk-orders.png',
+    badge: 'WHOLESALE RATES · NAGPUR DELIVERY',
+  },
+];
+
+const QUICK_CATEGORIES = [
+  { label: 'All Items', to: '/shop', image: '/images/dressed-curry-cut.jpg' },
+  { label: 'Dressed Cuts', to: '/shop?type=dressed', image: '/images/dressed-legs.jpg' },
+  { label: 'Boneless', to: '/shop?search=boneless', image: '/images/dressed-boneless.jpg' },
+  { label: 'Wings & Lollipop', to: '/shop?search=wings', image: '/images/dressed-wings-lollipop.jpg' },
+  { label: 'Live Bird', to: '/shop?type=live', image: '/images/live-hyderabadi.jpg' },
+];
+
 export function HomePage() {
   const { settings } = useStore();
   const [categories, setCategories] = useState([]);
@@ -59,7 +111,15 @@ export function HomePage() {
   const [calcWeight, setCalcWeight] = useState(500);
   const [showAllLiveBirds, setShowAllLiveBirds] = useState(false);
   const [showAllDressed, setShowAllDressed] = useState(false);
+  const [heroIdx, setHeroIdx] = useState(0);
   const examplePricePerKg = 240;
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setHeroIdx((i) => (i + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(id);
+  }, []);
 
   const loadHomeData = async () => {
     setLoading(true);
@@ -89,85 +149,264 @@ export function HomePage() {
     (p) => p.category?.slug === 'dressed-meat'
   );
 
+  const activeSlide = HERO_SLIDES[heroIdx];
+  const isLightSlide = activeSlide.theme === 'peach';
+  const mobileTopBg =
+    activeSlide.theme === 'dark'
+      ? 'bg-[#151c27]'
+      : activeSlide.theme === 'peach'
+        ? 'bg-[#FFF0EA]'
+        : 'bg-gradient-to-br from-[#EB3A42] to-[#DC0000]';
+
+  const prevSlide = () =>
+    setHeroIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const nextSlide = () => setHeroIdx((i) => (i + 1) % HERO_SLIDES.length);
+
   return (
     <div className="bg-white min-h-screen">
-      {/* ─── HERO BANNER (Big Image, Minimal Text — ABIS Pro Style) ───────── */}
-      <section className="bg-peach-dots border-b border-[#f5d8cc] py-5 sm:py-8">
-        <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
-          <div className="overflow-hidden rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_12px_36px_rgba(220,0,0,0.08)]">
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-5 p-6 sm:p-9 lg:p-10 flex flex-col justify-center space-y-4 animate-fade-in-up">
-                <span className="w-fit inline-flex items-center gap-1.5 rounded-full bg-[#FFF0EA] border border-[#f5cfc0] px-3 py-1 text-[11px] font-bold text-[#DC0000]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1E8E3E]" />
-                  Fresh Daily · {settings.estimatedDeliveryTime}
+      {/* ─── FULL-WIDTH 16:6 LAPTOP & RESPONSIVE MOBILE HERO CAROUSEL ────── */}
+      <section className="bg-gradient-to-b from-[#EB3A42] via-[#DC0000] to-[#FFF0EA] pt-3.5 pb-6 sm:pt-5 sm:pb-7">
+        <div className="mx-auto max-w-[1320px] px-3 sm:px-6">
+          <div className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] shadow-[0_16px_44px_rgba(160,0,0,0.22)] border border-white/30">
+            {/* ── LAPTOP / DESKTOP 16:6 FULL-BLEED BANNER ── */}
+            <div className="hidden md:block relative w-full aspect-[16/6] min-h-[340px] max-h-[460px] overflow-hidden">
+              <img
+                key={activeSlide.image}
+                src={activeSlide.image}
+                alt={activeSlide.headline}
+                loading="eager"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-right animate-fade-in"
+              />
+
+              {/* Text & CTA Overlay on Left Canvas */}
+              <div className="relative z-10 h-full flex flex-col justify-center px-10 lg:px-14 max-w-[54%] space-y-3 animate-fade-in">
+                <span
+                  className={`w-fit inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10.5px] font-extrabold tracking-wider uppercase shadow-xs ${
+                    activeSlide.theme === 'peach'
+                      ? 'bg-[#DC0000] text-white'
+                      : activeSlide.theme === 'dark'
+                        ? 'bg-[#DC0000] text-white'
+                        : 'bg-[#1E8E3E] text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {activeSlide.badge}
                 </span>
 
-                <h1 className="font-display-hero text-[34px] sm:text-[44px] font-extrabold leading-[1.06] text-[#1f2937]">
-                  Fresh Chicken, <span className="text-[#DC0000]">Cut Your Way</span>
-                </h1>
-
-                <p className="text-[14px] font-semibold text-gray-600">
-                  Chamdi nikal ke ( Without Skin) · bhunj ke chicken ( Roasted Chicken)
-                </p>
-
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <Button to="/shop" size="lg">
-                    Order Now
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                  <Button to="/track-order" variant="secondary" size="lg">
-                    Track Order
-                  </Button>
+                <div>
+                  <p
+                    className={`font-script text-[28px] lg:text-[34px] leading-none ${
+                      isLightSlide ? 'text-[#DC0000]' : 'text-[#ffe082]'
+                    }`}
+                  >
+                    {activeSlide.script}
+                  </p>
+                  <h1
+                    className={`font-display-hero text-[30px] lg:text-[42px] xl:text-[46px] font-extrabold leading-[1.06] mt-1 ${
+                      isLightSlide ? 'text-[#1f2937]' : 'text-white'
+                    }`}
+                  >
+                    {activeSlide.headline}
+                  </h1>
                 </div>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-2 text-[11.5px] font-bold text-gray-600">
+                <p
+                  className={`text-[13px] lg:text-[14.5px] font-medium leading-relaxed max-w-md ${
+                    isLightSlide ? 'text-gray-700' : 'text-white/90'
+                  }`}
+                >
+                  {activeSlide.sub}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <Link
+                    to={activeSlide.to}
+                    className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-[13px] font-extrabold shadow-md transition-transform hover:scale-[1.03] active:scale-95 ${
+                      activeSlide.theme === 'red'
+                        ? 'bg-white text-[#DC0000] hover:bg-[#FFF0EA]'
+                        : 'bg-[#DC0000] text-white hover:bg-[#b80000]'
+                    }`}
+                  >
+                    {activeSlide.cta}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  {activeSlide.secondaryCta && (
+                    <Link
+                      to={activeSlide.secondaryTo}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/15 backdrop-blur-xs px-5 py-2.5 text-[13px] font-bold text-white hover:bg-white/25 transition-colors"
+                    >
+                      {activeSlide.secondaryCta}
+                    </Link>
+                  )}
+                </div>
+
+                <div
+                  className={`flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[11px] font-bold ${
+                    isLightSlide ? 'text-gray-600' : 'text-white/85'
+                  }`}
+                >
                   <span className="inline-flex items-center gap-1">
-                    <ThermometerSnowflake className="h-3.5 w-3.5 text-[#DC0000]" />
-                    Never Frozen
+                    <ThermometerSnowflake className="h-3.5 w-3.5" />
+                    Chill Below 4°C
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <Scale className="h-3.5 w-3.5 text-[#DC0000]" />
+                    <Scale className="h-3.5 w-3.5" />
                     Exact Weight
                   </span>
                   <span className="inline-flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#1E8E3E]" />
-                    100% Fresh
+                    <Truck className="h-3.5 w-3.5" />
+                    Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
                   </span>
                 </div>
               </div>
 
-              <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[340px] lg:min-h-[410px]">
+              {/* Left / Right Carousel Arrows */}
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous banner"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-xs transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next banner"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/25 hover:bg-black/45 text-white backdrop-blur-xs transition-colors cursor-pointer"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* ── MOBILE RESPONSIVE BANNER (Themed Top Copy + Full-Bleed Focus Visual) ── */}
+            <div className={`md:hidden flex flex-col ${mobileTopBg}`}>
+              <div className="p-5 pb-4 text-center flex flex-col items-center space-y-2.5 animate-fade-in">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider uppercase ${
+                    activeSlide.theme === 'red'
+                      ? 'bg-[#1E8E3E] text-white'
+                      : 'bg-[#DC0000] text-white'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3 w-3" />
+                  {activeSlide.badge}
+                </span>
+
+                <div>
+                  <p
+                    className={`font-script text-[24px] leading-none ${
+                      isLightSlide ? 'text-[#DC0000]' : 'text-[#ffe082]'
+                    }`}
+                  >
+                    {activeSlide.script}
+                  </p>
+                  <h1
+                    className={`font-display-hero text-[24px] font-extrabold leading-[1.08] mt-1 ${
+                      isLightSlide ? 'text-[#1f2937]' : 'text-white'
+                    }`}
+                  >
+                    {activeSlide.headline}
+                  </h1>
+                </div>
+
+                <p
+                  className={`text-[12.5px] font-medium leading-snug max-w-xs ${
+                    isLightSlide ? 'text-gray-700' : 'text-white/90'
+                  }`}
+                >
+                  {activeSlide.sub}
+                </p>
+
+                <div className="pt-1">
+                  <Link
+                    to={activeSlide.to}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12.5px] font-extrabold shadow-sm ${
+                      activeSlide.theme === 'red'
+                        ? 'bg-white text-[#DC0000]'
+                        : 'bg-[#DC0000] text-white'
+                    }`}
+                  >
+                    {activeSlide.cta}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="relative h-[215px] sm:h-[260px] w-full overflow-hidden">
                 <img
-                  src="/images/hero-chicken.jpg"
-                  alt="Fresh chicken cuts"
+                  key={`m-${activeSlide.image}`}
+                  src={activeSlide.image}
+                  alt={activeSlide.headline}
                   loading="eager"
                   decoding="async"
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover object-right animate-fade-in"
                 />
-                <div className="absolute bottom-4 left-4 rounded-full bg-white/95 backdrop-blur-xs px-4 py-2 shadow-md flex items-center gap-2.5">
-                  <span className="h-7 w-7 rounded-full bg-[#FFF0EA] flex items-center justify-center text-[#DC0000]">
-                    <Truck className="h-4 w-4" />
-                  </span>
-                  <span className="text-[12px] font-extrabold text-[#1f2937]">
+                <div className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 shadow-sm flex items-center gap-1.5">
+                  <Truck className="h-3.5 w-3.5 text-[#DC0000]" />
+                  <span className="text-[10.5px] font-extrabold text-[#1f2937]">
                     Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
                   </span>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Slide Dots */}
+          <div className="mt-3.5 flex items-center justify-center gap-2">
+            {HERO_SLIDES.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setHeroIdx(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  heroIdx === idx ? 'w-7 bg-[#DC0000]' : 'w-2 bg-[#DC0000]/30 hover:bg-[#DC0000]/60'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── ABIS PRO CIRCULAR QUICK CATEGORY STRIP (Desktop & Mobile) ────── */}
+      <section className="bg-white border-b border-gray-100 py-5 sm:py-7">
+        <div className="mx-auto max-w-[1280px] px-3 sm:px-6">
+          <div className="flex items-center justify-start sm:justify-center gap-4 sm:gap-9 overflow-x-auto no-scrollbar pb-1">
+            {QUICK_CATEGORIES.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="group flex flex-col items-center gap-2 shrink-0 w-[68px] sm:w-[88px] text-center"
+              >
+                <div className="h-14 w-14 sm:h-[74px] sm:w-[74px] rounded-full overflow-hidden border-2 border-[#f5d8cc] bg-[#FFF0EA] shadow-xs group-hover:border-[#DC0000] group-hover:scale-105 transition-all">
+                  <img
+                    src={item.image}
+                    alt={item.label}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <span className="text-[11px] sm:text-[12px] font-bold text-[#1f2937] group-hover:text-[#DC0000] leading-tight">
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ─── SHOP BY CATEGORY (2 Main Categories: Dressed Chicken & Live Bird) */}
       <Reveal>
-        <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10 sm:py-12">
-          <div className="flex items-end justify-between gap-4 mb-7">
+        <section className="mx-auto max-w-[1280px] px-4 sm:px-6 py-8 sm:py-11">
+          <div className="flex items-end justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-[24px] sm:text-[30px] font-extrabold text-[#1f2937] leading-tight">
+              <h2 className="text-[22px] sm:text-[30px] font-extrabold text-[#1f2937] leading-tight">
                 Shop by Category
               </h2>
-              <p className="text-[13px] text-gray-500 mt-1">
-                Choose Dressed Chicken or Fresh Live Bird (800 g – 2 KG)
+              <p className="text-[12.5px] sm:text-[13px] text-gray-500 mt-1">
+                Choose Dressed Chicken or Fresh Live Bird
               </p>
             </div>
             <Link
@@ -179,15 +418,15 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* 1. Dressed Chicken */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+            {/* 1. Dressed Chicken (Clean ABIS Pro Studio Shot) */}
             <Link
               to="/shop?type=dressed"
-              className="group relative overflow-hidden rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_8px_28px_rgba(0,0,0,0.07)] hover:shadow-[0_16px_38px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
+              className="group relative overflow-hidden rounded-[22px] sm:rounded-[24px] bg-white border border-[#f5d8cc] shadow-[0_8px_28px_rgba(0,0,0,0.07)] hover:shadow-[0_16px_38px_rgba(220,0,0,0.14)] hover:border-[#EE3E42] transition-all duration-300"
             >
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
-                  src="/images/cat-special.jpg"
+                  src="/images/dressed-curry-cut.jpg"
                   alt="Dressed Chicken"
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-108"
@@ -327,10 +566,16 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Mobile: ABIS Pro horizontal peeking slider | Tablet/Desktop: 2-col / 3-col grid */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-5 no-scrollbar">
             {(showAllDressed ? dressedMeatProducts : dressedMeatProducts.slice(0, 3)).map(
               (product) => (
-                <ProductCard key={product._id} product={product} />
+                <div
+                  key={product._id}
+                  className="w-[82vw] max-w-[310px] shrink-0 snap-start sm:w-auto sm:max-w-none"
+                >
+                  <ProductCard product={product} />
+                </div>
               )
             )}
           </div>

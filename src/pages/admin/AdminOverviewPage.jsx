@@ -49,12 +49,12 @@ export function AdminOverviewPage() {
   const { stats, bestSellers, recentOrders } = data;
 
   const kpis = [
-    { label: 'Total Revenue', value: formatINR(stats.totalRevenue), icon: IndianRupee, accent: 'text-[#1E8E3E]' },
-    { label: 'Total Orders', value: stats.totalOrders, icon: ShoppingBag, accent: 'text-[#1f2937]' },
-    { label: "Today's Orders", value: stats.todaysOrders, icon: CalendarDays, accent: 'text-[#DC0000]' },
-    { label: 'Active / Pending', value: stats.pendingOrders, icon: Clock, accent: 'text-[#DC0000]' },
-    { label: 'Delivered Orders', value: stats.completedOrders, icon: CheckCircle2, accent: 'text-[#1E8E3E]' },
-    { label: 'Customers', value: stats.totalCustomers, icon: Users, accent: 'text-[#1f2937]' },
+    { label: 'Total Sales (₹)', hint: 'All money earned', value: formatINR(stats.totalRevenue), icon: IndianRupee, accent: 'text-[#1E8E3E]' },
+    { label: 'All Orders', hint: 'Total orders received', value: stats.totalOrders, icon: ShoppingBag, accent: 'text-[#1f2937]' },
+    { label: "Today's Orders", hint: 'Orders placed today', value: stats.todaysOrders, icon: CalendarDays, accent: 'text-[#DC0000]' },
+    { label: 'Running Orders', hint: 'Being cut or delivered', value: stats.pendingOrders, icon: Clock, accent: 'text-[#DC0000]' },
+    { label: 'Completed Orders', hint: 'Delivered to customers', value: stats.completedOrders, icon: CheckCircle2, accent: 'text-[#1E8E3E]' },
+    { label: 'Total Customers', hint: 'Registered buyers', value: stats.totalCustomers, icon: Users, accent: 'text-[#1f2937]' },
   ];
 
   return (
@@ -63,11 +63,14 @@ export function AdminOverviewPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-[#DC0000]">
-            Unified Command Center · Auto-Refreshing
+            Lucky Chicken Admin · Updates Automatically
           </p>
-          <h2 className="text-[28px] sm:text-[36px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
-            Super Admin Overview
+          <h2 className="text-[28px] sm:text-[34px] font-extrabold text-[#1f2937] leading-tight mt-0.5">
+            Shop Summary
           </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            See today&apos;s sales, live orders, shop counter status, and customer messages in one simple view.
+          </p>
         </div>
 
         {stats.awaitingApproval > 0 && (
@@ -76,23 +79,23 @@ export function AdminOverviewPage() {
             className="inline-flex items-center gap-2 rounded-full bg-[#DC0000] px-4 py-2 text-xs font-extrabold text-white shadow-md animate-pulse"
           >
             <Activity className="h-4 w-4" />
-            {stats.awaitingApproval} Order{stats.awaitingApproval > 1 ? 's' : ''} Waiting Corner Approval →
+            {stats.awaitingApproval} Order{stats.awaitingApproval > 1 ? 's' : ''} Waiting at Shop Counter →
           </Link>
         )}
       </div>
 
-      {/* 3-Portal Live Status Cards (Parent Website + Chicken Corner + CRM) */}
+      {/* 3-Portal Live Status Cards (Plain Language) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Portal 1: Parent Website */}
+        {/* 1. Customer Website */}
         <div className="rounded-[20px] bg-white border border-gray-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0EA] px-2.5 py-0.5 text-[10px] font-extrabold text-[#DC0000]">
                 <Globe className="h-3 w-3" />
-                Portal 1 · Parent Website
+                1. Customer Website
               </span>
               <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
-                Storefront Catalog
+                Menu &amp; Delivery Areas
               </h3>
             </div>
             <span className="h-2.5 w-2.5 rounded-full bg-[#1E8E3E] mt-1" title="Live" />
@@ -103,7 +106,7 @@ export function AdminOverviewPage() {
               <span className="block text-[20px] font-extrabold text-[#1f2937]">
                 {stats.activeProducts ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-500">Products</span>
+              <span className="text-[10px] font-semibold text-gray-500">Chicken Items</span>
             </div>
             <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
               <span className="block text-[20px] font-extrabold text-[#1f2937]">
@@ -115,33 +118,33 @@ export function AdminOverviewPage() {
               <span className="block text-[20px] font-extrabold text-[#1f2937]">
                 {stats.activeZones ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-500">PIN Zones</span>
+              <span className="text-[10px] font-semibold text-gray-500">Nagpur PINs</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
             <Link to="/admin/products" className="text-[#DC0000] hover:underline">
-              Manage Catalog →
+              Edit Chicken Items →
             </Link>
             <Link to="/" target="_blank" className="text-gray-500 hover:text-[#1f2937]">
-              Open Site ↗
+              Open Website ↗
             </Link>
           </div>
         </div>
 
-        {/* Portal 2: Chicken Corner Live Bird Approval */}
+        {/* 2. Shop Counter (Chicken Corner) */}
         <div className="rounded-[20px] bg-white border-2 border-[#f5cfc0] p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#DC0000] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
                 <Store className="h-3 w-3" />
-                Portal 2 · Chicken Corner
+                2. Shop Counter
               </span>
               <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
-                2-Min Availability Desk
+                2-Min Weight &amp; Bill Desk
               </h3>
             </div>
-            <span className="text-[10px] font-bold text-gray-500">No ₹ shown</span>
+            <span className="text-[10px] font-bold text-gray-500">Live</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
@@ -149,42 +152,42 @@ export function AdminOverviewPage() {
               <span className="block text-[20px] font-extrabold text-[#DC0000]">
                 {stats.awaitingApproval ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-600">Waiting</span>
+              <span className="text-[10px] font-semibold text-gray-600">Waiting Now</span>
             </div>
             <div className="rounded-[12px] bg-[#dcf5e8]/60 p-2.5">
               <span className="block text-[20px] font-extrabold text-[#1E8E3E]">
                 {stats.approvedToday ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-600">Approved</span>
+              <span className="text-[10px] font-semibold text-gray-600">Approved Today</span>
             </div>
             <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
               <span className="block text-[20px] font-extrabold text-gray-700">
                 {stats.declinedOrTimedOutToday ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-500">Missed/Decl.</span>
+              <span className="text-[10px] font-semibold text-gray-500">Missed / No</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
             <Link to="/admin/corner-monitor" className="text-[#DC0000] hover:underline">
-              Monitor &amp; Override →
+              Check Waiting Orders →
             </Link>
             <Link to="/corner" target="_blank" className="text-gray-500 hover:text-[#1f2937]">
-              Open Corner ↗
+              Open Shop Counter ↗
             </Link>
           </div>
         </div>
 
-        {/* Portal 3: Super Admin CRM & Bulk Leads */}
+        {/* 3. Customer Messages & Party Orders */}
         <div className="rounded-[20px] bg-white border border-gray-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="inline-flex items-center gap-1 rounded-full bg-[#111827] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
                 <ShieldCheck className="h-3 w-3" />
-                Portal 3 · CRM &amp; Bulk
+                3. Messages &amp; Party Orders
               </span>
               <h3 className="text-[18px] font-extrabold text-[#1f2937] mt-1.5">
-                Inquiries &amp; Party Leads
+                Bulk &amp; Customer Requests
               </h3>
             </div>
           </div>
@@ -194,22 +197,22 @@ export function AdminOverviewPage() {
               <span className="block text-[20px] font-extrabold text-[#DC0000]">
                 {stats.newEnquiries ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-600">Unread Inquiries</span>
+              <span className="text-[10px] font-semibold text-gray-600">New Messages</span>
             </div>
             <div className="rounded-[12px] bg-[#f9fafb] p-2.5">
               <span className="block text-[20px] font-extrabold text-[#1f2937]">
                 {stats.bulkEnquiries ?? 0}
               </span>
-              <span className="text-[10px] font-semibold text-gray-500">Bulk / Party Leads</span>
+              <span className="text-[10px] font-semibold text-gray-500">Party / Hotel Orders</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs font-bold">
             <Link to="/admin/settings" className="text-[#DC0000] hover:underline">
-              Open CRM Desk →
+              Read Messages →
             </Link>
             <Link to="/admin/orders" className="text-gray-500 hover:text-[#1f2937]">
-              Billing →
+              View Bills →
             </Link>
           </div>
         </div>
@@ -222,17 +225,18 @@ export function AdminOverviewPage() {
           return (
             <div
               key={kpi.label}
-              className="rounded-[18px] bg-white p-5 border border-gray-200 flex items-center justify-between shadow-xs"
+              className="rounded-[18px] bg-white p-4 sm:p-5 border border-gray-200 flex items-center justify-between shadow-xs"
             >
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
                   {kpi.label}
                 </p>
-                <p className={`text-[28px] sm:text-[32px] font-extrabold leading-none mt-1.5 ${kpi.accent}`}>
+                <p className={`text-[24px] sm:text-[30px] font-extrabold leading-none mt-1.5 ${kpi.accent}`}>
                   {kpi.value}
                 </p>
+                <p className="text-[11px] text-gray-400 mt-1">{kpi.hint}</p>
               </div>
-              <div className="h-11 w-11 rounded-full bg-[#FFF0EA] flex items-center justify-center text-[#DC0000] shrink-0">
+              <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-full bg-[#FFF0EA] flex items-center justify-center text-[#DC0000] shrink-0">
                 <Icon className="h-5 w-5" />
               </div>
             </div>
