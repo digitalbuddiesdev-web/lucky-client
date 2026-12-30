@@ -64,6 +64,7 @@ const HERO_SLIDES = [
     secondaryCta: 'Track Order',
     secondaryTo: '/track-order',
     image: '/images/banner-fresh-cuts.png',
+    mobileImage: '/images/banner-fresh-cuts-mobile.png',
     badge: '100% FRESH · CUT ON ORDER',
   },
   {
@@ -77,6 +78,7 @@ const HERO_SLIDES = [
     secondaryCta: null,
     secondaryTo: null,
     image: '/images/banner-live-birds.png',
+    mobileImage: '/images/banner-live-birds-mobile.png',
     badge: 'LIVE BIRD · 2-MIN SHOP CONFIRMATION',
   },
   {
@@ -90,6 +92,7 @@ const HERO_SLIDES = [
     secondaryCta: null,
     secondaryTo: null,
     image: '/images/banner-bulk-orders.png',
+    mobileImage: '/images/banner-bulk-orders-mobile.png',
     badge: 'WHOLESALE RATES · NAGPUR DELIVERY',
   },
 ];
@@ -280,11 +283,21 @@ export function HomePage() {
               </button>
             </div>
 
-            {/* ── MOBILE RESPONSIVE BANNER (Themed Top Copy + Full-Bleed Focus Visual) ── */}
-            <div className={`md:hidden flex flex-col ${mobileTopBg}`}>
-              <div className="p-5 pb-4 text-center flex flex-col items-center space-y-2.5 animate-fade-in">
+            {/* ── MOBILE FULL-BLEED 3:4 BANNER (Overlay on Top Canvas, Photo Below) ── */}
+            <div className={`md:hidden relative w-full aspect-[3/4] max-h-[500px] overflow-hidden ${mobileTopBg}`}>
+              <img
+                key={`m-${activeSlide.mobileImage}`}
+                src={activeSlide.mobileImage}
+                alt={activeSlide.headline}
+                loading="eager"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-bottom animate-fade-in"
+              />
+
+              {/* Centered Copy & CTA positioned cleanly in the upper solid canvas */}
+              <div className="relative z-10 px-5 pt-5 pb-3 text-center flex flex-col items-center space-y-2 animate-fade-in">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider uppercase ${
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[9.5px] font-extrabold tracking-wider uppercase shadow-xs ${
                     activeSlide.theme === 'red'
                       ? 'bg-[#1E8E3E] text-white'
                       : 'bg-[#DC0000] text-white'
@@ -303,7 +316,7 @@ export function HomePage() {
                     {activeSlide.script}
                   </p>
                   <h1
-                    className={`font-display-hero text-[24px] font-extrabold leading-[1.08] mt-1 ${
+                    className={`font-display-hero text-[22px] sm:text-[26px] font-extrabold leading-[1.08] mt-1 ${
                       isLightSlide ? 'text-[#1f2937]' : 'text-white'
                     }`}
                   >
@@ -312,17 +325,17 @@ export function HomePage() {
                 </div>
 
                 <p
-                  className={`text-[12.5px] font-medium leading-snug max-w-xs ${
+                  className={`text-[12px] font-medium leading-snug max-w-[290px] ${
                     isLightSlide ? 'text-gray-700' : 'text-white/90'
                   }`}
                 >
                   {activeSlide.sub}
                 </p>
 
-                <div className="pt-1">
+                <div className="pt-0.5">
                   <Link
                     to={activeSlide.to}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12.5px] font-extrabold shadow-sm ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[12px] font-extrabold shadow-md active:scale-95 transition-transform ${
                       activeSlide.theme === 'red'
                         ? 'bg-white text-[#DC0000]'
                         : 'bg-[#DC0000] text-white'
@@ -334,22 +347,23 @@ export function HomePage() {
                 </div>
               </div>
 
-              <div className="relative h-[215px] sm:h-[260px] w-full overflow-hidden">
-                <img
-                  key={`m-${activeSlide.image}`}
-                  src={activeSlide.image}
-                  alt={activeSlide.headline}
-                  loading="eager"
-                  decoding="async"
-                  className="h-full w-full object-cover object-right animate-fade-in"
-                />
-                <div className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 shadow-sm flex items-center gap-1.5">
-                  <Truck className="h-3.5 w-3.5 text-[#DC0000]" />
-                  <span className="text-[10.5px] font-extrabold text-[#1f2937]">
-                    Free Delivery above {formatINR(settings.freeDeliveryThreshold)}
-                  </span>
-                </div>
-              </div>
+              {/* Mobile Prev / Next Tap Arrows */}
+              <button
+                type="button"
+                onClick={prevSlide}
+                aria-label="Previous banner"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xs cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next banner"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white backdrop-blur-xs cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
 
