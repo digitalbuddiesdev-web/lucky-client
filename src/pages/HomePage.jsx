@@ -64,7 +64,7 @@ const HERO_SLIDES = [
     secondaryTo: '/track-order',
     image: '/images/banner-fresh-cuts.png',
     mobileImage: '/images/banner-fresh-cuts-mobile.png',
-    badge: '100% FRESH · CUT ON ORDER',
+    badge: '100% FRESH DAILY',
   },
   {
     id: 'live-birds',
@@ -250,7 +250,7 @@ export function HomePage() {
                 >
                   <span className="inline-flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Cut Fresh on Order
+                    100% Fresh Daily
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Scale className="h-3.5 w-3.5" />

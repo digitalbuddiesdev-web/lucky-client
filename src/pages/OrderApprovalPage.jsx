@@ -33,7 +33,7 @@ const STORY_STAGES = [
   {
     id: 2,
     title: 'Packing & Handing Fresh Chicken to You',
-    subtitle: 'Hygienically sealed & ready for fast doorstep delivery!',
+    subtitle: 'Freshly packed & ready for fast doorstep delivery!',
   },
 ];
 

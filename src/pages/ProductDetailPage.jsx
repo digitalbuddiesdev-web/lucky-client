@@ -237,28 +237,6 @@ export function ProductDetailPage() {
               </button>
             </div>
 
-            {/* Fresh Cut Trust Card */}
-            <div className="rounded-[18px] bg-[#FFF0EA] border border-[#f5d8cc] p-4 flex flex-wrap items-center justify-around gap-4 text-center">
-              <div className="flex items-center gap-2.5">
-                <span className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-[#DC0000] shadow-xs">
-                  <Scale className="h-5 w-5" />
-                </span>
-                <div className="text-left">
-                  <p className="text-[12px] font-extrabold text-[#1f2937]">Exact Weight</p>
-                  <p className="text-[11px] text-gray-600">Weighed Transparently</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="h-9 w-9 rounded-full bg-white flex items-center justify-center text-[#1E8E3E] shadow-xs">
-                  <ShieldCheck className="h-5 w-5" />
-                </span>
-                <div className="text-left">
-                  <p className="text-[12px] font-extrabold text-[#1f2937]">Cut Fresh on Order</p>
-                  <p className="text-[11px] text-gray-600">Hygienically Cleaned</p>
-                </div>
-              </div>
-            </div>
-
             <div className="rounded-[18px] border border-gray-200 bg-[#f9fafb] p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#DC0000] mb-2.5">
                 Check Doorstep Delivery
