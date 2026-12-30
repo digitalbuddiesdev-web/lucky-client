@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
-  ThermometerSnowflake,
   Scale,
   Truck,
   CheckCircle2,
@@ -32,7 +31,7 @@ const TESTIMONIALS = [
   {
     name: 'Rohan Kulkarni',
     city: 'Nagpur',
-    quote: 'Wings, Lollipop, and Boneless arrived chilled and on time. Simple ordering, exact weight!',
+    quote: 'Wings, Lollipop, and Boneless arrived fresh and on time. Simple ordering, exact weight!',
     tilt: 'rotate-1',
   },
   {
@@ -250,8 +249,8 @@ export function HomePage() {
                   }`}
                 >
                   <span className="inline-flex items-center gap-1">
-                    <ThermometerSnowflake className="h-3.5 w-3.5" />
-                    Chill Below 4°C
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    Cut Fresh on Order
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Scale className="h-3.5 w-3.5" />

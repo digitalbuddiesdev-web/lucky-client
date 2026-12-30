@@ -158,8 +158,8 @@ export function Footer() {
               <span>{settings.address}</span>
             </p>
             <div className="mt-4 rounded-[14px] bg-white border border-[#f2d0c2] p-3 text-[11px] text-[#1f2937]">
-              <strong className="text-[#DC0000]">0°–4°C Fresh Cut</strong> · Cut fresh on order,
-              never frozen, weighed transparently.
+              <strong className="text-[#DC0000]">100% Fresh Cut</strong> · Cut fresh on order,
+              hygienically cleaned, weighed transparently.
             </div>
           </div>
         </div>
